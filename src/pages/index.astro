@@ -1,0 +1,427 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import spaceChat from '../assets/shots/space-chat.png';
+import progress from '../assets/shots/progress.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const SPACE = 'https://huggingface.co/spaces/HuggingFaceSwarms/PyBot';
+const BENCH = 'https://huggingface.co/datasets/HuggingFaceSwarms/SmolTalkBench';
+
+const hero = [
+  { you: "hi, i'm Sam", bot: 'Nice to meet you, Sam. What can I help with?', mod: 'chat', ms: 808 },
+  { you: 'how long should i boil an egg', bot: 'Lower eggs into already boiling water: 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. Cool them in cold water for a minute before peeling so the shell comes away cleanly.', mod: 'answers', ms: 412 },
+  { you: 'what is 17 times 23', bot: "That's 391.", mod: 'answers', ms: 3024 },
+  { you: "what's my name?", bot: "You're Sam.", mod: 'memory_store', ms: 2124 },
+];
+
+const facts = [
+  { n: '636,549', l: 'lines of Python in bot/' },
+  { n: '528', l: 'Python files' },
+  { n: '0', l: 'packages to install' },
+  { n: '26.7%', l: 'win rate on SmolTalkBench' },
+];
+
+const flags = [
+  { f: '-p TEXT', d: 'Reply to one message and exit' },
+  { f: '-i', d: 'With -p, keep chatting after the first reply' },
+  { f: '-s N', d: 'Fix the wording choice so replies repeat exactly' },
+  { f: '-v', d: 'Print the module that answered and the time it took' },
+  { f: '--version', d: 'Print the version and the bot/ commit, e.g. pybot 0.1.0 (bot at commit 24cbc0439e07)' },
+];
+
+const parts = [
+  { p: 'Knowledge base', dir: 'bot/knowledge/', files: 159, lines: 316852, what: 'Facts kept as data: cooking, cleaning, health, money, maths, travel and more' },
+  { p: 'Memory store', dir: 'bot/memory/', files: 117, lines: 109319, what: 'What you and PyBot said earlier, so it can answer "what’s my name?"' },
+  { p: 'Response composer', dir: 'bot/compose/', files: 126, lines: 104286, what: 'How a reply is worded, and the fallback lines when nothing fits' },
+  { p: 'Modules', dir: 'bot/modules/', files: 110, lines: 80926, what: 'Each one may propose a reply. arbiter.py picks the one you see' },
+  { p: 'Understanding engine', dir: 'bot/understanding/', files: 13, lines: 25026, what: 'Typos, chat-speak, the topic and what "it" refers to' },
+];
+
+type Row = { q: string; a: string; mod: string; ms: number; verdict: 'good' | 'miss' | 'declined' };
+const tests: Row[] = [
+  { q: 'my kettle is full of limescale, how do i get rid of it?', a: 'Half fill the kettle with equal parts water and white vinegar, or a sachet of citric acid, boil it and leave it half an hour, then tip it out and boil fresh water twice before you use it again.', mod: 'answers', ms: 772, verdict: 'good' },
+  { q: 'how long does that take', a: 'Half an hour.', mod: 'answers', ms: 631, verdict: 'good' },
+  { q: 'how do i get red wine out of a carpet', a: 'Blot it, don’t rub, with kitchen paper, then pour on cold water and blot again, repeating until the water runs clear. A paste of bicarbonate of soda left on it for an hour pulls the rest out.', mod: 'answers', ms: 761, verdict: 'good' },
+  { q: 'what is the capital of australia', a: 'Canberra, not Sydney: it was purpose-built as the compromise between Sydney and Melbourne.', mod: 'answers', ms: 1155, verdict: 'good' },
+  { q: 'who wrote pride and prejudice', a: 'Pride and Prejudice is by Jane Austen. Other books by Jane Austen: Sense and Sensibility, Emma and Persuasion.', mod: 'answers', ms: 227, verdict: 'good' },
+  { q: 'translate hello into french', a: '‘Hello’ in French is Bonjour — say it roughly "bon-ZHOOR".', mod: 'answers', ms: 135, verdict: 'good' },
+  { q: 'tell me a joke', a: 'What do you call a sleeping bull? A bulldozer.', mod: 'chat', ms: 882, verdict: 'good' },
+  { q: 'what’s the weather like today', a: 'I can’t check the forecast from here, sorry - no live weather in me.', mod: 'greeting', ms: 3907, verdict: 'declined' },
+  { q: 'write a python function to reverse a string', a: 'I’m not sure about that one, sorry — I’d rather not guess.', mod: 'greeting', ms: 355, verdict: 'declined' },
+  { q: 'explain quantum entanglement', a: 'Go on - what’s been happening?', mod: 'first_line_open', ms: 850, verdict: 'miss' },
+  { q: 'summarise the plot of hamlet in two sentences', a: 'What do you need? I’ll take it from there.', mod: 'first_line_open', ms: 1045, verdict: 'miss' },
+  { q: 'who won the 2026 world cup', a: 'The men’s World Cup has been held every four years since 1930 … so 2026 is not a tournament year.', mod: 'answers', ms: 924, verdict: 'miss' },
+];
+const verdictLabel = { good: 'Useful', declined: 'Declined', miss: 'Wrong or off topic' } as const;
+const counts = {
+  good: tests.filter((t) => t.verdict === 'good').length,
+  declined: tests.filter((t) => t.verdict === 'declined').length,
+  miss: tests.filter((t) => t.verdict === 'miss').length,
+};
+
+const faq = [
+  { q: 'Is PyBot a language model?', a: 'No. There are no weights and no training step. Every reply comes from if-else branches, regular expressions and lookup tables in the bot/ folder. You can open the file that produced a reply and read it.' },
+  { q: 'Does it need an internet connection or a GPU?', a: 'No. Once cloned, it runs offline on Python 3.8 or newer with nothing else installed. In our test on an Apple M3 laptop, a one-shot `-p` run took about 5.4 seconds in total, most of it loading the code.' },
+  { q: 'Can it write code, browse the web or check the weather?', a: 'No. In our tests it declined the weather and a request for a Python function. It has no live data and no code generator.' },
+  { q: 'Who made it?', a: 'Hugging Face ran a swarm of over 1,000 agents that wrote and evaluated more than 5,000 versions of the bot. The code is Apache 2.0. This site is not part of that project.' },
+  { q: 'Are the replies the same every time?', a: 'Not always. PyBot picks among wordings at random. Pass `-s 1` (or any number) to get the same replies again, which is how every reply on this page was recorded.' },
+];
+
+const ldFaq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replaceAll('`', '') } })),
+};
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+<Base
+  title="PyBot: a chatbot in plain Python, tested and explained | pybot.net"
+  description="Independent guide to PyBot, Hugging Face's rule-based chatbot with no weights and no training. How to run it, what the 636,549 lines do, and real replies from our own tests."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(ldFaq)} />
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="/" aria-label="pybot.net home">
+        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M8 11l6 5-6 5" fill="none" stroke="#f7f4ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="19" width="8" height="2.5" rx="1" fill="#e2541b"/></svg>
+        pybot.net
+      </a>
+      <nav aria-label="Sections">
+        <a href="#run">Run it</a>
+        <a href="#demo">Browser demo</a>
+        <a href="#inside">Inside</a>
+        <a href="#tests">Our tests</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-sm" href={REPO} rel="noopener" target="_blank">GitHub repo</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="kicker">Independent guide · not affiliated with Hugging Face</p>
+        <h1>PyBot is a chatbot written in 636,549 lines of plain Python</h1>
+        <p class="lede">No weights, no training, no packages. Just regex, if-else branches and lookup tables. We cloned it, ran it, and wrote down what it gets right and where it breaks.</p>
+        <div class="actions">
+          <a class="btn" href="#run">Run it in 3 commands</a>
+          <a class="btn btn-ghost" href={SPACE} rel="noopener" target="_blank">Try the browser demo</a>
+        </div>
+      </div>
+
+      <figure class="term" aria-label="PyBot terminal session">
+        <div class="term-bar"><span></span><span></span><span></span><code>python -m pybot -v -s 1</code></div>
+        <div class="term-body">
+          {hero.map((t) => (
+            <div class="turn">
+              <p class="you"><span class="pfx">user:</span> {t.you}</p>
+              <p class="bot"><span class="pfx">pybot:</span> {t.bot}</p>
+              <p class="trace">[module: <b>{t.mod}</b> | {fmt(t.ms)} ms]</p>
+            </div>
+          ))}
+        </div>
+        <figcaption>Recorded on our machine with <code>-v</code>, which prints the module that answered</figcaption>
+      </figure>
+    </section>
+
+    <section class="facts wrap" aria-label="Key numbers">
+      {facts.map((f) => (
+        <div class="fact"><span class="n">{f.n}</span><span class="l">{f.l}</span></div>
+      ))}
+    </section>
+
+    <section id="run" class="sec wrap">
+      <div class="sec-head">
+        <h2>Run it on your machine</h2>
+        <p>PyBot needs Python 3.8 or newer and nothing else. We ran it on macOS with Python 3.12.5 at bot/ commit <code>24cbc04</code>.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <pre class="code"><code><span class="c"># clone and start a chat</span>
+git clone https://github.com/huggingface/pybot
+cd pybot
+python -m pybot
+
+<span class="c"># one question, then exit</span>
+python -m pybot -p "Why do onions make you cry?"
+
+<span class="c"># pipe messages in, one reply per line</span>
+echo "how long should i boil an egg" | python -m pybot
+
+<span class="c"># install a `pybot` command</span>
+pip install .</code></pre>
+          <p class="note">In the chat, <kbd>/reset</kbd> clears the conversation and <kbd>/exit</kbd> quits. Piped lines share one conversation, so a later line can ask "what's my name?" and get the earlier answer.</p>
+        </div>
+        <div>
+          <table class="tbl">
+            <caption>Command line options</caption>
+            <thead><tr><th scope="col">Flag</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              {flags.map((f) => (<tr><td><code>{f.f}</code></td><td>{f.d}</td></tr>))}
+            </tbody>
+          </table>
+          <dl class="measure">
+            <div><dt>Clone size of bot/</dt><dd>40 MB</dd></div>
+            <div><dt>One-shot run, start to reply</dt><dd>5.4 s</dd></div>
+            <div><dt>Reply time in a chat</dt><dd>0.1 to 3.9 s</dd></div>
+            <div><dt>Bundled CLI tests</dt><dd>12 passed in 20.6 s</dd></div>
+          </dl>
+          <p class="note">Measured on an Apple M3 laptop. The CLI tests run with <code>python -m unittest discover -s tests</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="sec wrap">
+      <div class="sec-head">
+        <h2>The browser demo shows which file answered</h2>
+        <p>The <a href={SPACE} rel="noopener" target="_blank">Hugging Face Space</a> runs the same bot inside your browser with Pyodide, CPython compiled to WebAssembly. The Space only serves files. It took about 4 seconds to become ready on our first visit, and it caches the bot bundle for the next one.</p>
+      </div>
+      <figure class="shot">
+        <Image src={spaceChat} alt="The PyBot Hugging Face Space: a chat on the left asking for tea instructions, 17 times 23 and the user's name, and a treemap of PyBot's files on the right with memory_store highlighted as the winning module" widths={[680, 1360, 2040]} sizes="(max-width: 1200px) 100vw, 1152px" />
+        <figcaption>
+          Our session in the Space. For "what's my name?" the right panel reads <span class="tag">memory_store won over greeting · it called 48 files · 4.1 s</span>. Orange is the module whose reply won, black is the file holding the reply's text, grey is every file it called.
+        </figcaption>
+      </figure>
+      <ol class="steps">
+        <li><b>Ask something.</b> Six starter prompts sit under the input, such as "Tell me a joke" and "What is 17 times 23?"</li>
+        <li><b>Read the trace line.</b> It names the winning module, the module it beat, how many files ran and the time taken.</li>
+        <li><b>Click a file in the treemap.</b> It opens that exact file on GitHub, so you can read the rule that produced the reply.</li>
+      </ol>
+    </section>
+
+    <section id="inside" class="sec wrap">
+      <div class="sec-head">
+        <h2>What is inside bot/</h2>
+        <p>Every turn, each module in <code>bot/modules/</code> may propose a reply and <code>arbiter.py</code> picks one. The modules lean on four shared parts. Line counts are from our clone, counted with <code>wc -l</code>.</p>
+      </div>
+      <div class="parts">
+        {parts.map((p) => {
+          const pct = (p.lines / 316852) * 100;
+          return (
+            <div class="part">
+              <div class="part-top">
+                <span class="part-name">{p.p}</span>
+                <code class="part-dir">{p.dir}</code>
+                <span class="part-num">{fmt(p.lines)} lines · {p.files} files</span>
+              </div>
+              <div class="bar" aria-hidden="true"><span style={`width:${pct.toFixed(1)}%`}></span></div>
+              <p>{p.what}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p class="note">The CLI wrapper, <code>pybot.py</code>, is 197 lines and holds no chatbot logic. Half of the bot is the knowledge base, which is why it answers kitchen and household questions well.</p>
+    </section>
+
+    <section id="tests" class="sec wrap">
+      <div class="sec-head">
+        <h2>Twelve questions we asked it</h2>
+        <p>Recorded with <code>python -m pybot -v -s 1</code>, unedited apart from shortening long replies with an ellipsis. {counts.good} were useful, {counts.declined} were honest refusals and {counts.miss} missed.</p>
+      </div>
+      <div class="tests">
+        {tests.map((t) => (
+          <article class={`test v-${t.verdict}`}>
+            <p class="q">{t.q}</p>
+            <p class="a">{t.a}</p>
+            <p class="meta"><span class="verdict">{verdictLabel[t.verdict]}</span><span class="trace">[module: {t.mod} | {fmt(t.ms)} ms]</span></p>
+          </article>
+        ))}
+      </div>
+      <div class="takeaways">
+        <h3>What the tests show</h3>
+        <ul>
+          <li>Practical household, cooking and general-knowledge questions get specific, usable answers.</li>
+          <li>It keeps context: "how long does that take" after the kettle question returned "Half an hour."</li>
+          <li>Topics with no rules behind them fall through to a generic opener such as "Go on - what's been happening?"</li>
+          <li>Its facts are frozen in code. It said 2026 was not a World Cup year, but the 2026 tournament was played in North America that summer.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="benchmark" class="sec wrap">
+      <div class="sec-head">
+        <h2>How it scores against small language models</h2>
+        <p>On <a href={BENCH} rel="noopener" target="_blank">SmolTalkBench</a>, 1,000 prompts where an LLM judge compares each reply with a reference answer, PyBot's win rate rose from 0% to 26.7% over the swarm's commits. That is level with SmolLM-360M-Instruct at 26.6%, and behind SmolLM-1.7B at 40.6%.</p>
+      </div>
+      <figure class="shot shot-chart">
+        <Image src={progress} alt="Chart of PyBot's win rate by commit on a log scale, rising from 0% to 26.7%, with dashed lines for SmolLM-135M at 10.1%, SmolLM-360M at 26.6% and SmolLM-1.7B at 40.6%, and a grey line for lines of Python reaching 640k" widths={[680, 1360, 2400]} sizes="(max-width: 1200px) 100vw, 1152px" />
+        <figcaption>Chart from the PyBot repository (Apache 2.0). The grey line is lines of code. 234 agents were working by 5 November and 1,000 by 9 November.</figcaption>
+      </figure>
+    </section>
+
+    <section id="faq" class="sec wrap">
+      <div class="sec-head"><h2>Questions people ask</h2></div>
+      <div class="faq">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p set:html={f.a.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors. PyBot and its chart are © their authors under the Apache 2.0 license.</p>
+      <p class="links">
+        <a href={REPO} rel="noopener" target="_blank">github.com/huggingface/pybot</a>
+        <a href={SPACE} rel="noopener" target="_blank">Hugging Face Space</a>
+        <a href={BENCH} rel="noopener" target="_blank">SmolTalkBench</a>
+      </p>
+      <p class="muted">Tested November 2026 against bot/ commit 24cbc04</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 10; background: rgba(247, 244, 238, 0.92); backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 32px; height: 60px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--sans); color: var(--ink); text-decoration: none; }
+  .nav nav { display: flex; gap: 24px; margin-left: auto; }
+  .nav nav a { color: var(--ink-2); text-decoration: none; font-size: 14px; transition: color 150ms var(--ease); }
+  .nav nav a:hover { color: var(--ink); }
+  @media (max-width: 860px) { .nav nav { display: none; } .nav .btn-sm { margin-left: auto; } }
+
+  .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 15px/1 var(--sans); text-decoration: none; transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+  .btn:hover { background: #3a332a; color: var(--bg); }
+  .btn:active { transform: scale(0.98); }
+  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .btn-ghost:hover { background: var(--raised); color: var(--ink); }
+  .btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 56px; }
+  .kicker { margin: 0 0 20px; font: 400 13px/1.4 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 52px/1.06 var(--sans); letter-spacing: -0.025em; text-wrap: balance; }
+  .lede { margin: 24px 0 0; max-width: 34rem; font-size: 19px; line-height: 1.55; color: var(--ink-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  @media (max-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 48px; } h1 { font-size: 40px; } }
+  @media (max-width: 480px) { h1 { font-size: 34px; } .lede { font-size: 17px; } }
+
+  .term { margin: 0; background: var(--term); color: var(--term-text); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 48px -24px rgba(31, 27, 22, 0.45); }
+  .term-bar { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-bottom: 1px solid rgba(233, 227, 214, 0.08); }
+  .term-bar span { width: 10px; height: 10px; border-radius: 50%; background: rgba(233, 227, 214, 0.18); }
+  .term-bar code { margin-left: 12px; font-size: 12px; color: var(--term-muted); }
+  .term-body { padding: 20px 20px 8px; font: 400 13.5px/1.6 var(--mono); }
+  .turn { margin-bottom: 16px; }
+  .turn p { margin: 0; }
+  .pfx { color: var(--term-muted); }
+  .you { color: #fff; }
+  .bot { margin-top: 2px !important; }
+  .trace { color: var(--term-muted); font-size: 12px; }
+  .trace b { color: #f08a5d; font-weight: 500; }
+  .term figcaption { padding: 12px 20px 16px; font: 400 12px/1.5 var(--sans); color: var(--term-muted); border-top: 1px solid rgba(233, 227, 214, 0.08); }
+  .term figcaption code { color: var(--term-text); font-size: 12px; }
+
+  /* facts */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fact { display: flex; flex-direction: column; gap: 4px; padding: 24px 24px 24px 0; }
+  .fact + .fact { padding-left: 24px; border-left: 1px solid var(--line); }
+  .fact .n { font: 500 30px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+  .fact .l { font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    .fact { padding: 20px 16px 20px 0; }
+    .fact + .fact { padding-left: 0; border-left: 0; }
+    .fact:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+    .fact:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+
+  /* sections */
+  .sec { padding-top: 96px; scroll-margin-top: 60px; }
+  .sec-head { max-width: 46rem; margin-bottom: 32px; }
+  h2 { margin: 0; font: 500 32px/1.15 var(--sans); letter-spacing: -0.015em; text-wrap: balance; }
+  .sec-head p { margin: 12px 0 0; color: var(--ink-2); font-size: 17px; }
+  h3 { margin: 0 0 12px; font: 500 18px/1.3 var(--sans); }
+  @media (max-width: 640px) { .sec { padding-top: 64px; } h2 { font-size: 26px; } }
+
+  main p > code, .tbl code, .note code, details code, .sec-head code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+  kbd { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--card); box-shadow: inset 0 -1px 0 var(--line-strong), 0 0 0 1px var(--line-strong); }
+  .note { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+  .code { margin: 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.7; overflow-x: auto; }
+  .code .c { color: var(--term-muted); }
+
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .tbl caption { text-align: left; font-weight: 500; padding: 0 0 8px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .tbl thead th { border-top: 0; color: var(--muted); font-weight: 400; font-size: 13px; background: var(--raised); }
+  .tbl td:first-child { white-space: nowrap; }
+  @media (max-width: 480px) { .tbl th, .tbl td { padding: 10px 12px; } }
+
+  .measure { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 24px 0 0; background: var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .measure div { background: var(--card); padding: 16px; }
+  .measure dt { font-size: 13px; color: var(--muted); }
+  .measure dd { margin: 4px 0 0; font: 500 20px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+
+  /* screenshots */
+  .shot { margin: 0; }
+  .shot :global(img) { border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(31, 27, 22, 0.06); background: #fff; }
+  .shot figcaption { margin-top: 12px; font-size: 14px; color: var(--ink-2); max-width: 52rem; }
+  .tag { font: 400 13px/1.4 var(--mono); background: var(--card); box-shadow: 0 0 0 1px var(--line); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  @media (max-width: 640px) { .tag { white-space: normal; } }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; font-size: 15px; color: var(--ink-2); padding-top: 16px; border-top: 1px solid var(--line-strong); }
+  .steps li::before { content: counter(s); display: block; font: 500 13px/1 var(--mono); color: var(--accent-ink); margin-bottom: 8px; }
+  .steps b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+  /* parts */
+  .parts { display: grid; gap: 1px; background: var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .part { background: var(--card); padding: 20px 24px; }
+  .part-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+  .part-name { font-weight: 500; }
+  .part-dir { font-size: 13px; color: var(--muted); background: none !important; padding: 0 !important; }
+  .part-num { margin-left: auto; font: 400 13px/1.4 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; margin: 12px 0; background: var(--raised); border-radius: 3px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+  .part:first-child .bar span { background: var(--accent); }
+  .part p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 560px) { .part-num { margin-left: 0; width: 100%; } }
+
+  /* tests */
+  .tests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 1000px) { .tests { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .tests { grid-template-columns: 1fr; } }
+  .test { display: flex; flex-direction: column; background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 0 0 1px var(--line); }
+  .test .q { margin: 0; font: 500 14px/1.45 var(--mono); }
+  .test .a { margin: 12px 0 16px; font-size: 15px; color: var(--ink-2); flex: 1; }
+  .test .meta { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .test .trace { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+  .verdict { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  .verdict::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .v-good .verdict { color: #2f7a4b; }
+  .v-declined .verdict { color: var(--muted); }
+  .v-miss .verdict { color: #b42318; }
+  .takeaways { margin-top: 32px; max-width: 46rem; }
+  .takeaways ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
+  .takeaways li + li { margin-top: 6px; }
+
+  /* faq */
+  .faq { max-width: 46rem; border-top: 1px solid var(--line-strong); }
+  details { border-bottom: 1px solid var(--line-strong); }
+  summary { cursor: pointer; list-style: none; padding: 18px 32px 18px 0; position: relative; font-weight: 500; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; position: absolute; right: 4px; top: 16px; font: 400 20px/1 var(--mono); color: var(--muted); }
+  details[open] summary::after { content: '\2212'; }
+  details p { margin: 0 0 20px; color: var(--ink-2); }
+
+  /* footer */
+  .foot { margin-top: 112px; border-top: 1px solid var(--line); background: var(--raised); }
+  .foot-in { padding-top: 40px; padding-bottom: 48px; font-size: 14px; color: var(--ink-2); }
+  .foot-in p { margin: 0 0 12px; max-width: 46rem; }
+  .foot-in b { color: var(--ink); font-weight: 500; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .muted { color: var(--muted); font: 400 12px/1.5 var(--mono); }
+</style>

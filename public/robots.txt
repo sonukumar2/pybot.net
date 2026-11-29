@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pybot.net/sitemap-index.xml
