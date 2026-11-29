@@ -5,8 +5,8 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-// Google Analytics 4 measurement ID for pybot.net
-const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
+// Google tag for the pybot.net Google Analytics 4 property (web stream 16438635462)
+const GTAG_ID = 'GTM-W2TGCLTQ';
 ---
 <!doctype html>
 <html lang="en">
@@ -30,17 +30,12 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    {GA_ID && (
-      <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-        <script is:inline define:vars={{ GA_ID }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', GA_ID);
-        </script>
-      </>
-    )}
+    <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTAG_ID}`}></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
   </head>
   <body>
     <slot />
