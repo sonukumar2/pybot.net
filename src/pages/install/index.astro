@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import notFound from '../../assets/install/python-not-found.png';
+import wrongFolder from '../../assets/install/wrong-folder.png';
+import brewPip from '../../assets/install/homebrew-pip.png';
+import venv from '../../assets/install/venv-install.png';
+import chat from '../../assets/install/first-chat.png';
+import github from '../../assets/install/github-code.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+
+const fixes = [
+  { e: 'command not found: python', why: 'This Mac has no python command, only python3', fix: 'python3 -m pybot', id: 'python' },
+  { e: "'pybot' is a package and cannot be directly executed", why: 'You are one folder above the clone', fix: 'cd pybot', id: 'folder' },
+  { e: 'No module named pybot', why: 'You are somewhere else entirely', fix: 'cd into the clone', id: 'folder' },
+  { e: 'externally-managed-environment', why: 'Homebrew Python refuses system-wide pip installs', fix: 'Use a virtual environment', id: 'pip' },
+];
+const speed = [
+  { v: '3.9.6', src: 'macOS Command Line Tools', t: '5.6 s' },
+  { v: '3.12.4', src: 'Homebrew', t: '4.3 to 4.6 s' },
+  { v: '3.13.3', src: 'Homebrew', t: '4.5 to 4.6 s' },
+  { v: '3.14.8', src: 'Homebrew', t: '4.4 to 4.7 s' },
+  { v: '3.15.2', src: 'Homebrew', t: '4.5 to 4.8 s' },
+];
+---
+<Base
+  title="Install PyBot on a Mac: 4 real errors and their fixes | pybot.net"
+  description="We installed PyBot on an Apple M3 Mac with five Python versions. Real screenshots of each error, the command that fixed it, and measured start times."
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/">PyBot guide</a><a href={REPO} target="_blank" rel="noopener">GitHub repo</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 3 December 2026 · Apple M3 · macOS 26.6.2 · bot commit 24cbc04</p>
+    <h1>Install PyBot on a Mac, and fix the errors we hit</h1>
+    <p class="lede">The README says to run <code>python -m pybot</code>. On our Mac that failed on the first try. These commands worked:</p>
+    <pre>git clone https://github.com/huggingface/pybot
+cd pybot
+python3 -m pybot</pre>
+    <p>You need Python 3.8 or newer, according to the project. The oldest we ran was 3.9.6. We have not tested Windows or Linux, so this page does not cover them.</p>
+
+    <h2>Find your error</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You see</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+      <tbody>{fixes.map((f) => <tr><td><a href={`#${f.id}`}><code>{f.e}</code></a></td><td>{f.why}</td><td>{f.fix}</td></tr>)}</tbody>
+    </table></div>
+
+    <h2 id="get">Get the code, with or without Git</h2>
+    <p>Our clone took 46 seconds on a slow connection and used 62 MB, 20 MB of it Git history. Without Git, press Code, then Download ZIP. The ZIP was 14.7 MB, unpacked to a folder called <code>pybot-main</code>, and ran the same way.</p>
+    <figure><Image src={github} {widths} {sizes} loading="eager" alt="PyBot repository on GitHub with the Code menu open. Arrows point to the Code button and Download ZIP" /></figure>
+
+    <h2 id="python">command not found: python</h2>
+    <p>Type <code>python3</code> wherever the README says <code>python</code>. Nothing needs reinstalling.</p>
+    <figure><Image src={notFound} {widths} {sizes} alt="Terminal: python is not found, then python3 -m pybot prints version 0.1.0" /></figure>
+
+    <h2 id="folder">'pybot' is a package and cannot be directly executed</h2>
+    <p>This reads like a broken download. It only means you skipped <code>cd pybot</code>: Python finds the folder called pybot instead of the <code>pybot.py</code> file inside it. From an unrelated folder the message is <code>No module named pybot</code>.</p>
+    <figure><Image src={wrongFolder} {widths} {sizes} alt="Terminal: the command fails one folder above the clone, then works after cd pybot" /></figure>
+    <p>To start it from any folder without installing, give the full path to the file: <code>python3 /path/to/pybot/pybot.py</code>. That worked for us from <code>/</code>.</p>
+
+    <h2 id="pip">externally-managed-environment</h2>
+    <p>You only need pip if you want a <code>pybot</code> command. Homebrew's Python 3.14 refused <code>pip install .</code>. We used <code>--dry-run</code> so nothing could be changed.</p>
+    <figure><Image src={brewPip} {widths} {sizes} alt="Terminal: Homebrew pip stops with error externally-managed-environment" /></figure>
+    <p>A virtual environment avoids it. We made ours with Python 3.12.5. The install took 6 seconds and the environment used 81 MB, about double the 40 MB of source.</p>
+    <figure><Image src={venv} {widths} {sizes} alt="Terminal: creating a virtual environment, installing PyBot into it and getting the answer 391" /></figure>
+    <pre>python3 -m venv ../pybot-env
+../pybot-env/bin/pip install .
+../pybot-env/bin/pybot</pre>
+    <p class="warn"><b>Keep the dot in <code>pip install .</code></b> The name <code>pybot</code> on PyPI belongs to a different project, described there as "Python IRC Bot". It listed no downloadable files when we checked.</p>
+
+    <h2>Check that it works</h2>
+    <p>Run <code>python3 -m pybot -v -s 1</code>. The <code>-v</code> flag prints which module answered. Tell it your name, ask something else, then ask <code>what's my name?</code> Our reply came from <code>memory_store</code>.</p>
+    <figure><Image src={chat} {widths} {sizes} alt="PyBot chat: it greets Sam, answers how long to boil an egg and recalls the name. Arrows point to the module lines" /></figure>
+
+    <h2>How long it takes to start</h2>
+    <p>Time from pressing Enter to one finished answer, with Python's bytecode cache off. Two to five runs each.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Python</th><th scope="col">Source</th><th scope="col">One answer</th></tr></thead>
+      <tbody>{speed.map((s) => <tr><td>{s.v}</td><td>{s.src}</td><td>{s.t}</td></tr>)}</tbody>
+    </table></div>
+    <p>Most setups have that cache on, so the first run is the slowest. With it on, Python 3.12.4 went from 7.3 s to 3.7 s to 3.0 s, and <code>bot/</code> grew from 40 MB to 68 MB. Treat those three times as rough, because the Mac was busy with other work. Memory peaked at 180 to 230 MB on Homebrew Python.</p>
+
+    <h2>Does it work offline?</h2>
+    <p>Yes. We blocked all network access for the process, confirmed that <code>curl</code> could not connect, and PyBot still gave the full egg answer.</p>
+
+    <h2>Remove it</h2>
+    <p>Delete the <code>pybot</code> folder, and <code>pybot-env</code> if you made one.</p>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; overflow-wrap: anywhere; }
+  .lede { font-size: 19px; color: var(--ink-2); }
+  main p { max-width: 44rem; margin: 16px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 14px; line-height: 1.7; overflow-x: auto; }
+  figure { margin: 20px 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); }
+  .warn { padding: 16px 20px; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--line-strong); }
+  b { font-weight: 500; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } table { min-width: 600px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>

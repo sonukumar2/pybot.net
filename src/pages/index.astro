@@ -9,10 +9,9 @@ const SPACE = 'https://huggingface.co/spaces/HuggingFaceSwarms/PyBot';
 const BENCH = 'https://huggingface.co/datasets/HuggingFaceSwarms/SmolTalkBench';
 
 const hero = [
-  { you: "hi, i'm Sam", bot: 'Nice to meet you, Sam. What can I help with?', mod: 'chat', ms: 808 },
-  { you: 'how long should i boil an egg', bot: 'Lower eggs into already boiling water: 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. Cool them in cold water for a minute before peeling so the shell comes away cleanly.', mod: 'answers', ms: 412 },
-  { you: 'what is 17 times 23', bot: "That's 391.", mod: 'answers', ms: 3024 },
-  { you: "what's my name?", bot: "You're Sam.", mod: 'memory_store', ms: 2124 },
+  { you: "hi, i'm Sam", bot: 'Nice to meet you, Sam. What can I help with?', mod: 'chat', ms: 734 },
+  { you: 'how long should i boil an egg', bot: 'Lower eggs into already boiling water: 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. Cool them in cold water for a minute before peeling so the shell comes away cleanly.', mod: 'answers', ms: 441 },
+  { you: "what's my name?", bot: "You're Sam.", mod: 'memory_store', ms: 1927 },
 ];
 
 const facts = [
@@ -40,18 +39,18 @@ const parts = [
 
 type Row = { q: string; a: string; mod: string; ms: number; verdict: 'good' | 'miss' | 'declined' };
 const tests: Row[] = [
-  { q: 'my kettle is full of limescale, how do i get rid of it?', a: 'Half fill the kettle with equal parts water and white vinegar, or a sachet of citric acid, boil it and leave it half an hour, then tip it out and boil fresh water twice before you use it again.', mod: 'answers', ms: 772, verdict: 'good' },
+  { q: 'my kettle is full of limescale, how do i get rid of it?', a: 'Half fill the kettle with equal parts water and white vinegar, or a sachet of citric acid, boil it and leave it half an hour, then tip it out and boil fresh water twice before you use it again. In a hard-water area do it every couple of months: the scale forms because hard water leaves calcium behind as it boils, and a thick layer makes the kettle slow and puts a scum on the tea.', mod: 'answers', ms: 772, verdict: 'good' },
   { q: 'how long does that take', a: 'Half an hour.', mod: 'answers', ms: 631, verdict: 'good' },
-  { q: 'how do i get red wine out of a carpet', a: 'Blot it, don’t rub, with kitchen paper, then pour on cold water and blot again, repeating until the water runs clear. A paste of bicarbonate of soda left on it for an hour pulls the rest out.', mod: 'answers', ms: 761, verdict: 'good' },
+  { q: 'how do i get red wine out of a carpet', a: 'Blot it, don’t rub, with kitchen paper, then pour on cold water and blot again, repeating until the water runs clear. A paste of bicarbonate of soda left on it for an hour pulls the rest out; white wine or salt are the old tricks and both work better than hot water.', mod: 'answers', ms: 761, verdict: 'good' },
   { q: 'what is the capital of australia', a: 'Canberra, not Sydney: it was purpose-built as the compromise between Sydney and Melbourne.', mod: 'answers', ms: 1155, verdict: 'good' },
   { q: 'who wrote pride and prejudice', a: 'Pride and Prejudice is by Jane Austen. Other books by Jane Austen: Sense and Sensibility, Emma and Persuasion.', mod: 'answers', ms: 227, verdict: 'good' },
-  { q: 'translate hello into french', a: '‘Hello’ in French is Bonjour — say it roughly "bon-ZHOOR".', mod: 'answers', ms: 135, verdict: 'good' },
+  { q: 'translate hello into french', a: '‘Hello’ in French is Bonjour — say it roughly "bon-ZHOOR". Learn it out loud a few times rather than reading it, and people will understand you even if the pronunciation is not perfect.', mod: 'answers', ms: 135, verdict: 'good' },
   { q: 'tell me a joke', a: 'What do you call a sleeping bull? A bulldozer.', mod: 'chat', ms: 882, verdict: 'good' },
-  { q: 'what’s the weather like today', a: 'I can’t check the forecast from here, sorry - no live weather in me.', mod: 'greeting', ms: 3907, verdict: 'declined' },
-  { q: 'write a python function to reverse a string', a: 'I’m not sure about that one, sorry — I’d rather not guess.', mod: 'greeting', ms: 355, verdict: 'declined' },
+  { q: 'what’s the weather like today', a: 'I can’t check the forecast from here, sorry - no live weather in me. A weather app has today’s for your postcode, hour by hour, and for a trip later in the year the monthly averages are the useful thing.', mod: 'greeting', ms: 3907, verdict: 'declined' },
+  { q: 'write a python function to reverse a string', a: 'I’m not sure about that one, sorry — I’d rather not guess. A quick search online will get you a solid answer, and I can help you make sense of what you find.', mod: 'greeting', ms: 355, verdict: 'declined' },
   { q: 'explain quantum entanglement', a: 'Go on - what’s been happening?', mod: 'first_line_open', ms: 850, verdict: 'miss' },
   { q: 'summarise the plot of hamlet in two sentences', a: 'What do you need? I’ll take it from there.', mod: 'first_line_open', ms: 1045, verdict: 'miss' },
-  { q: 'who won the 2026 world cup', a: 'The men’s World Cup has been held every four years since 1930 … so 2026 is not a tournament year.', mod: 'answers', ms: 924, verdict: 'miss' },
+  { q: 'who won the 2026 world cup', a: 'The men’s World Cup has been held every four years since 1930, apart from 1942 and 1946 for the war, so 2026 is not a tournament year.', mod: 'answers', ms: 924, verdict: 'miss' },
 ];
 const verdictLabel = { good: 'Useful', declined: 'Declined', miss: 'Wrong or off topic' } as const;
 const counts = {
@@ -62,7 +61,7 @@ const counts = {
 
 const faq = [
   { q: 'Is PyBot a language model?', a: 'No. There are no weights and no training step. Every reply comes from if-else branches, regular expressions and lookup tables in the bot/ folder. You can open the file that produced a reply and read it.' },
-  { q: 'Does it need an internet connection or a GPU?', a: 'No. Once cloned, it runs offline on Python 3.8 or newer with nothing else installed. In our test on an Apple M3 laptop, a one-shot `-p` run took about 5.4 seconds in total, most of it loading the code.' },
+  { q: 'Does it need an internet connection or a GPU?', a: 'No. We blocked its network access and it still answered. The project asks for Python 3.8 or newer and nothing else. On our Apple M3 Mac a one-shot `-p` run took 4.2 to 5.6 seconds with the bytecode cache off.' },
   { q: 'Can it write code, browse the web or check the weather?', a: 'No. In our tests it declined the weather and a request for a Python function. It has no live data and no code generator.' },
   { q: 'Who made it?', a: 'Hugging Face ran a swarm of over 1,000 agents that wrote and evaluated more than 5,000 versions of the bot. The code is Apache 2.0. This site is not part of that project.' },
   { q: 'Are the replies the same every time?', a: 'Not always. PyBot picks among wordings at random. Pass `-s 1` (or any number) to get the same replies again, which is how every reply on this page was recorded.' },
@@ -111,7 +110,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
       </div>
 
       <figure class="term" aria-label="PyBot terminal session">
-        <div class="term-bar"><span></span><span></span><span></span><code>python -m pybot -v -s 1</code></div>
+        <div class="term-bar"><span></span><span></span><span></span><code>python3 -m pybot -v -s 1</code></div>
         <div class="term-body">
           {hero.map((t) => (
             <div class="turn">
@@ -121,7 +120,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             </div>
           ))}
         </div>
-        <figcaption>Recorded on our machine with <code>-v</code>, which prints the module that answered</figcaption>
+        <figcaption>One session on our Mac with <code>-v</code>, which prints the module that answered</figcaption>
       </figure>
     </section>
 
@@ -141,16 +140,17 @@ const fmt = (n: number) => n.toLocaleString('en-US');
           <pre class="code"><code><span class="c"># clone and start a chat</span>
 git clone https://github.com/huggingface/pybot
 cd pybot
-python -m pybot
+python3 -m pybot
 
 <span class="c"># one question, then exit</span>
-python -m pybot -p "Why do onions make you cry?"
+python3 -m pybot -p "Why do onions make you cry?"
 
 <span class="c"># pipe messages in, one reply per line</span>
-echo "how long should i boil an egg" | python -m pybot
+echo "how long should i boil an egg" | python3 -m pybot
 
 <span class="c"># install a `pybot` command</span>
 pip install .</code></pre>
+          <p class="note">Got an error? <a href="/install/">Install PyBot on a Mac, with the 4 errors we hit</a></p>
           <p class="note">In the chat, <kbd>/reset</kbd> clears the conversation and <kbd>/exit</kbd> quits. Piped lines share one conversation, so a later line can ask "what's my name?" and get the earlier answer.</p>
         </div>
         <div>
@@ -163,11 +163,11 @@ pip install .</code></pre>
           </table>
           <dl class="measure">
             <div><dt>Clone size of bot/</dt><dd>40 MB</dd></div>
-            <div><dt>One-shot run, start to reply</dt><dd>5.4 s</dd></div>
+            <div><dt>One-shot run, start to reply</dt><dd>4.2 to 5.6 s</dd></div>
             <div><dt>Reply time in a chat</dt><dd>0.1 to 3.9 s</dd></div>
             <div><dt>Bundled CLI tests</dt><dd>12 passed in 20.6 s</dd></div>
           </dl>
-          <p class="note">Measured on an Apple M3 laptop. The CLI tests run with <code>python -m unittest discover -s tests</code>.</p>
+          <p class="note">Measured on an Apple M3 Mac with Python's bytecode cache off. The CLI tests run with <code>python3 -m unittest discover -s tests</code>.</p>
         </div>
       </div>
     </section>
@@ -184,9 +184,9 @@ pip install .</code></pre>
         </figcaption>
       </figure>
       <ol class="steps">
-        <li><b>Ask something.</b> Six starter prompts sit under the input, such as "Tell me a joke" and "What is 17 times 23?"</li>
+        <li><b>Ask something.</b> The Space has six starter prompts, including "Tell me a joke" and "What is 17 times 23?"</li>
         <li><b>Read the trace line.</b> It names the winning module, the module it beat, how many files ran and the time taken.</li>
-        <li><b>Click a file in the treemap.</b> It opens that exact file on GitHub, so you can read the rule that produced the reply.</li>
+        <li><b>Click a file in the treemap.</b> The Space says this opens the file on GitHub. We have not checked every link.</li>
       </ol>
     </section>
 
@@ -217,7 +217,7 @@ pip install .</code></pre>
     <section id="tests" class="sec wrap">
       <div class="sec-head">
         <h2>Twelve questions we asked it</h2>
-        <p>Recorded with <code>python -m pybot -v -s 1</code>, unedited apart from shortening long replies with an ellipsis. {counts.good} were useful, {counts.declined} were honest refusals and {counts.miss} missed.</p>
+        <p>Recorded with <code>-v -s 1</code>, with replies in full. Nine came from two longer conversations. Quantum entanglement, Hamlet and the World Cup were each asked in a fresh one. {counts.good} were useful, {counts.declined} were honest refusals and {counts.miss} missed.</p>
       </div>
       <div class="tests">
         {tests.map((t) => (
@@ -234,6 +234,7 @@ pip install .</code></pre>
           <li>Practical household, cooking and general-knowledge questions get specific, usable answers.</li>
           <li>It keeps context: "how long does that take" after the kettle question returned "Half an hour."</li>
           <li>Topics with no rules behind them fall through to a generic opener such as "Go on - what's been happening?"</li>
+          <li>The same question can go differently mid-chat. Asked right after the speed of light, quantum entanglement got an answer about speed and velocity instead.</li>
           <li>Its facts are frozen in code. It said 2026 was not a World Cup year, but the 2026 tournament was played in North America that summer.</li>
         </ul>
       </div>
