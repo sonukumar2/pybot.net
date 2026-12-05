@@ -6,6 +6,8 @@ import mathPy from '../../assets/smollm/math-pybot.png';
 import mathSm from '../../assets/smollm/math-smol.png';
 import namePy from '../../assets/smollm/name-pybot.png';
 import nameSm from '../../assets/smollm/name-smol.png';
+import featured from '../../assets/smollm/featured.png';
+const featuredAlt = 'PyBot vs SmolLM-360M asked what is 17 times 23. PyBot answers 391; SmolLM writes broken code. PyBot median reply 1.3 s, 211 MB memory, 40 MB download; SmolLM 22.8 s, 1,649 MB, 724 MB';
 
 const REPO = 'https://github.com/huggingface/pybot';
 const BENCH = 'https://huggingface.co/datasets/HuggingFaceSwarms/SmolTalkBench';
@@ -28,6 +30,8 @@ const facts = [
 ---
 <Base
   title="PyBot vs SmolLM-360M: 20 questions answered by both | pybot.net"
+  image="/og/pybot-vs-smollm.jpg"
+  imageAlt={featuredAlt}
   description="We asked PyBot and SmolLM-360M-Instruct the same 20 questions on one Mac. Every reply, the time each took, memory, disk use, and where each one goes wrong."
 >
   <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/">PyBot guide</a><a href="/install/">Install on a Mac</a></div></header>
@@ -35,6 +39,7 @@ const facts = [
     <p class="meta">Tested 4 December 2026 · Apple M3 · Python {data.versions.python} · torch {data.versions.torch} · transformers {data.versions.transformers}</p>
     <h1>PyBot vs SmolLM-360M: the same 20 questions</h1>
     <p class="lede">On <a href={BENCH} target="_blank" rel="noopener">SmolTalkBench</a>, PyBot's win rate is 26.7% and SmolLM-360M-Instruct's is 26.6%. The scores are level, but the replies are very different. We asked both the same questions on one Mac.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
 
     <h2>Results</h2>
     <div class="scroll"><table class="facts">
@@ -111,6 +116,7 @@ const facts = [
   li { margin: 8px 0; }
   code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
   figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
   figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
   .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); }
   table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -126,5 +132,5 @@ const facts = [
   .note { font-size: 14px; color: var(--ink-2); }
   b { font-weight: 500; }
   footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
-  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } table { min-width: 600px; } .qa { min-width: 760px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .qa { min-width: 760px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
 </style>

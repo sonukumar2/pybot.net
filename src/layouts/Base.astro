@@ -2,8 +2,10 @@
 interface Props {
   title: string;
   description: string;
+  image?: string;
+  imageAlt?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, image = '/og.png', imageAlt } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Google tag for the pybot.net Google Analytics 4 property (web stream 16438635462)
 const GTAG_ID = 'GTM-W2TGCLTQ';
@@ -22,7 +24,10 @@ const GTAG_ID = 'GTM-W2TGCLTQ';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
