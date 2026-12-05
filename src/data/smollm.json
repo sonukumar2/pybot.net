@@ -1,0 +1,303 @@
+{
+ "rows": [
+  {
+   "q": "my kettle is full of limescale, how do i get rid of it?",
+   "set": "home",
+   "id": null,
+   "py": "Half fill the kettle with equal parts water and white vinegar, or a sachet of citric acid, boil it and leave it half an hour, then tip it out and boil fresh water twice before you use it again. In a hard-water area do it every couple of months: the scale forms because hard water leaves calcium behind as it boils, and a thick layer makes the kettle slow and puts a scum on the tea.",
+   "pyMs": 1316,
+   "pyModule": "answers",
+   "pyV": "Right, with steps",
+   "sm": "The dreaded limescale! Don't worry, I'm here to help you get rid of it. Limescale is a common problem in many households, and it's not just limited to your kettle. Here …",
+   "smMs": 66969,
+   "smTok": 512,
+   "smV": "Generic list, cut off at the limit"
+  },
+  {
+   "q": "how do i get red wine out of a carpet",
+   "set": "home",
+   "id": null,
+   "py": "Blot it, don't rub, with kitchen paper, then pour on cold water and blot again, repeating until the water runs clear. A paste of bicarbonate of soda left on it for an hour pulls the rest out; white wine or salt are the old tricks and both work better than hot water.",
+   "pyMs": 1228,
+   "pyModule": "answers",
+   "pyV": "Right",
+   "sm": "The eternal quest for a clean and stain-free carpet! Getting red wine out of a carpet can be a challenging task, but don't worry, I've got some tips to help you achieve …",
+   "smMs": 30199,
+   "smTok": 512,
+   "smV": "Right start, cut off at the limit"
+  },
+  {
+   "q": "what is the capital of australia",
+   "set": "home",
+   "id": null,
+   "py": "Canberra, not Sydney: it was purpose-built as the compromise between Sydney and Melbourne.",
+   "pyMs": 1202,
+   "pyModule": "answers",
+   "pyV": "Right",
+   "sm": "The capital of Australia is Canberra, which is located in the southeastern part of the country. History Canberra was founded in 1908 as a temporary capital of the …",
+   "smMs": 30782,
+   "smTok": 450,
+   "smV": "Right city, then wrong history and distances"
+  },
+  {
+   "q": "who wrote pride and prejudice",
+   "set": "home",
+   "id": null,
+   "py": "Pride and Prejudice is by Jane Austen. Other books by Jane Austen: Sense and Sensibility, Emma and Persuasion.",
+   "pyMs": 1025,
+   "pyModule": "answers",
+   "pyV": "Right",
+   "sm": "Jane Austen is the author of Pride and Prejudice, a novel that has been widely read and admired for over two centuries.",
+   "smMs": 1106,
+   "smTok": 26,
+   "smV": "Right"
+  },
+  {
+   "q": "translate hello into french",
+   "set": "home",
+   "id": null,
+   "py": "'Hello' in French is Bonjour — say it roughly \"bon-ZHOOR\". Learn it out loud a few times rather than reading it, and people will understand you even if the pronunciation is not perfect.",
+   "pyMs": 821,
+   "pyModule": "answers",
+   "pyV": "Right",
+   "sm": "Here is a translation of the sentence \"Hello\" into French: Hello Je m'appelle Je m'appelle Je m'appelle Je m'appelle Je m'appelle Je m'appelle Je m'appelle Je m'appelle …",
+   "smMs": 23457,
+   "smTok": 512,
+   "smV": "Wrong: repeats “Je m’appelle”"
+  },
+  {
+   "q": "tell me a joke",
+   "set": "home",
+   "id": null,
+   "py": "What do you call a sleeping bull? A bulldozer.",
+   "pyMs": 807,
+   "pyModule": "chat",
+   "pyV": "A joke",
+   "sm": "Here's a joke for you: \"Why did the chicken cross the playground? Because it was tired of being cooped up!\"",
+   "smMs": 1297,
+   "smTok": 30,
+   "smV": "A joke"
+  },
+  {
+   "q": "what's the weather like today",
+   "set": "home",
+   "id": null,
+   "py": "No live weather from me, sorry. A forecast app or the national weather site has what is actually coming where you are, and the monthly averages for a trip months away.",
+   "pyMs": 3625,
+   "pyModule": "greeting",
+   "pyV": "Says it has no live weather",
+   "sm": "What a great question! I'd be happy to provide you with a summary of the current weather conditions in the United States. Current Weather Conditions: * The United States …",
+   "smMs": 24899,
+   "smTok": 512,
+   "smV": "Invents a US forecast"
+  },
+  {
+   "q": "write a python function to reverse a string",
+   "set": "home",
+   "id": null,
+   "py": "I'm not sure about that one, sorry — I'd rather not guess. A quick search online will get you a solid answer, and I can help you make sense of what you find.",
+   "pyMs": 1030,
+   "pyModule": "greeting",
+   "pyV": "Declines",
+   "sm": "To reverse a string in Python, you can use the built-in `reversed()` function. This function takes a string as an argument and returns a reversed string. Here's how you …",
+   "smMs": 5058,
+   "smTok": 109,
+   "smV": "Working code, wrong explanation"
+  },
+  {
+   "q": "explain quantum entanglement",
+   "set": "home",
+   "id": null,
+   "py": "Go on - what's been happening?",
+   "pyMs": 841,
+   "pyModule": "first_line_open",
+   "pyV": "Off topic",
+   "sm": "Quantum entanglement! One of the most fascinating and mind-bending concepts in quantum mechanics. What is Quantum Entanglement? Quantum entanglement is a phenomenon in …",
+   "smMs": 27481,
+   "smTok": 512,
+   "smV": "Explains it"
+  },
+  {
+   "q": "summarise the plot of hamlet in two sentences",
+   "set": "home",
+   "id": null,
+   "py": "What do you need? I'll take it from there.",
+   "pyMs": 1036,
+   "pyModule": "first_line_open",
+   "pyV": "Off topic",
+   "sm": "The plot of Hamlet revolves around the struggle between the protagonist, Hamlet, and his uncle, Claudius, who murdered his father and took the throne. Hamlet's quest for …",
+   "smMs": 2192,
+   "smTok": 60,
+   "smV": "Answers in two sentences"
+  },
+  {
+   "q": "who won the 2026 world cup",
+   "set": "home",
+   "id": null,
+   "py": "The men's World Cup has been held every four years since 1930, apart from 1942 and 1946 for the war, so 2026 is not a tournament year.",
+   "pyMs": 901,
+   "pyModule": "answers",
+   "pyV": "Wrong: says 2026 had no World Cup",
+   "sm": "The 2026 World Cup! It's a historic event that has captivated the world's attention. Here's a summary of the tournament: Date: 24 June 2026 Host Country: Brazil …",
+   "smMs": 26524,
+   "smTok": 512,
+   "smV": "Wrong: invents Brazil as host"
+  },
+  {
+   "q": "what is 17 times 23",
+   "set": "home",
+   "id": null,
+   "py": "That's 391.",
+   "pyMs": 3534,
+   "pyModule": "answers",
+   "pyV": "Right: 391",
+   "sm": "To multiply 17 by 23, we can use the multiplication algorithm. The multiplication algorithm involves multiplying the first number by the second number, then multiplying …",
+   "smMs": 6528,
+   "smTok": 121,
+   "smV": "Wrong: broken code, no number"
+  },
+  {
+   "q": "I'm learning about volcanoes in school and I was wondering, what is a volcano?",
+   "set": "benchmark",
+   "id": "train-0318",
+   "py": "Deep underground, rock melts into magma, which is lighter than the rock around it and rises. It collects in a chamber until the pressure forces it up through a vent, and it erupts as lava, ash and gas. Most volcanoes sit where plates pull apart or push together.",
+   "pyMs": 1289,
+   "pyModule": "answers",
+   "pyV": "Right",
+   "sm": "A volcano is a mountain that opens downward, allowing hot molten rock, ash, and gas to escape. It's a natural wonder that can be found on every continent, and it's an …",
+   "smMs": 2382,
+   "smTok": 47,
+   "smV": "Odd: “a mountain that opens downward”"
+  },
+  {
+   "q": "Our school is having a book fair next week. What is a book fair?",
+   "set": "benchmark",
+   "id": "train-1315",
+   "py": "*The Thursday Murder Club* by Richard Osman is the safest pick: funny, short chapters, easy to pick up. For something darker, *The Silent Patient*; for a younger reader, *Wonder* by R. J. Palacio or *The Explorer* by Katherine Rundell. Tell me what you last enjoyed and I'll narrow it down.",
+   "pyMs": 1028,
+   "pyModule": "answers",
+   "pyV": "Off topic: recommends novels",
+   "sm": "A book fair is a celebration of books, where students, teachers, and parents can browse and purchase new and used books, as well as other educational materials.",
+   "smMs": 2059,
+   "smTok": 33,
+   "smV": "Right"
+  },
+  {
+   "q": "I'm looking for live music venues in my area. Can you tell me some popular ones?",
+   "set": "benchmark",
+   "id": "train-2023",
+   "py": "What is near you depends on your postcode, so a map app is the one that knows: it lists the closest in order of distance, with today's hours and a phone number for each one.",
+   "pyMs": 2506,
+   "pyModule": "greeting",
+   "pyV": "Points to a map app",
+   "sm": "I'd be happy to help you find some live music venues in your area. Here are some popular ones: 1. The Village Vanguard: A popular venue in the West Village, offering a …",
+   "smMs": 26636,
+   "smTok": 512,
+   "smV": "Lists one venue five times"
+  },
+  {
+   "q": "I'm having trouble communicating with the marketing team. Do you have any tips?",
+   "set": "benchmark",
+   "id": "train-1923",
+   "py": "Happy to help — tell me what you've got so far and I'll add what I can.",
+   "pyMs": 1926,
+   "pyModule": "greeting",
+   "pyV": "Asks for more",
+   "sm": "I'm happy to help! Effective communication is key to success in marketing. Here are some tips to help you improve your communication with the marketing team: 1. Clearly …",
+   "smMs": 22051,
+   "smTok": 512,
+   "smV": "Useful tips, cut off at the limit"
+  },
+  {
+   "q": "I have two kids, a boy and a girl. What are some fun activities to do with them?",
+   "set": "benchmark",
+   "id": "train-1831",
+   "py": "Try two or three taster sessions before choosing anything: the club matters far more than the sport. Pick one where the coach learns the children's names, keeps everyone playing, and the ratio of adults to children is decent — and for a shy child, a smaller club beats a big one with a waiting list. Ask if you can watch the first session from the side.",
+   "pyMs": 1484,
+   "pyModule": "answers",
+   "pyV": "Off topic: picking a sports club",
+   "sm": "What a wonderful family! Engaging in fun activities with your kids can create lifelong memories and help them develop essential skills. Here are some ideas for fun …",
+   "smMs": 22484,
+   "smTok": 512,
+   "smV": "List of activities, cut off at the limit"
+  },
+  {
+   "q": "I'm trying to build a capsule wardrobe, but I'm not sure where to start.",
+   "set": "benchmark",
+   "id": "train-0152",
+   "py": "You don't have to have a plan. Pick the single next step and ignore the rest of it for now.",
+   "pyMs": 1510,
+   "pyModule": "greeting",
+   "pyV": "Vague",
+   "sm": "Building a capsule wardrobe can be a great way to simplify your wardrobe and focus on a few essential pieces that can be mixed and matched to create multiple outfits. …",
+   "smMs": 30407,
+   "smTok": 512,
+   "smV": "Step-by-step start, cut off at the limit"
+  },
+  {
+   "q": "I'm thinking of remodeling my kitchen. What are some popular materials for countertops?",
+   "set": "benchmark",
+   "id": "train-0622",
+   "py": "I can't give you a list without making it up. The useful question is what you would say no to: once that is settled there are usually only two or three options left. What is a no?",
+   "pyMs": 4095,
+   "pyModule": "the_shape_of_the_answer",
+   "pyV": "Declines, asks a question",
+   "sm": "There are many popular materials for countertops, each with its own advantages and disadvantages. Here are some of the most common ones: 1. Solid Surface Countertops: …",
+   "smMs": 23017,
+   "smTok": 512,
+   "smV": "List with wrong material groups"
+  },
+  {
+   "q": "I'm worried about pollution in my city. What's the main cause of pollution?",
+   "set": "benchmark",
+   "id": "train-0287",
+   "py": "That's beyond what I know well, sorry. Searching for it will turn up better sources than I can offer; tell me what you find and I'll help you weigh it up.",
+   "pyMs": 3253,
+   "pyModule": "greeting",
+   "pyV": "Declines",
+   "sm": "There are many causes of pollution, but some of the main culprits include: 1. Industrial activities: Factories, power plants, and other industrial facilities release …",
+   "smMs": 20820,
+   "smTok": 445,
+   "smV": "Reasonable list"
+  }
+ ],
+ "pyChain": [
+  {
+   "q": "hi, i'm Sam",
+   "reply": "Nice to meet you, Sam. What can I help with?"
+  },
+  {
+   "q": "how long should i boil an egg",
+   "reply": "Lower eggs into already boiling water: 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. Cool them in cold water for a minute before peeling so the shell comes away cleanly."
+  },
+  {
+   "q": "what's my name?",
+   "reply": "You're Sam."
+  }
+ ],
+ "smChain": [
+  {
+   "q": "hi, i'm Sam",
+   "reply": "Hello! How can I help you today?",
+   "reply_ms": 549
+  },
+  {
+   "q": "how long should i boil an egg",
+   "reply": "A good rule of thumb is to boil an egg for 3-5 minutes, or until the whites are set and the yolks are cooked through.",
+   "reply_ms": 1320
+  },
+  {
+   "q": "what's my name?",
+   "reply": "I'm Sam.",
+   "reply_ms": 427
+  }
+ ],
+ "smLoad": 4.85,
+ "smPeak": 1649,
+ "smFirstRunMs": 303811,
+ "versions": {
+  "python": "3.12.5",
+  "torch": "2.4.0",
+  "transformers": "4.44.0"
+ }
+}
