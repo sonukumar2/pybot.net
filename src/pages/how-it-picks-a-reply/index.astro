@@ -75,6 +75,7 @@ for c in result["candidates"]:
     print(f"{mark} {c['priority']:>7} {c['module']:<15} {c['reply'][:58]}")
 print(f"{len(result['candidates'])} candidates, picked: {result['module']}")`}</pre>
     <p>Each line shows the module's priority, its name and the start of its reply. The arrow marks the one PyBot chose.</p>
+    <p>For more on calling <code>turn()</code> and <code>reply()</code> from your own code, see <a href="/use-in-python/">Use PyBot in your own Python script</a>.</p>
 
     <h2>Trace 1: a question it knows</h2>
     <p>Two modules offer a reply. <code>answers</code>, at 0, beats the <code>greeting</code> fallback.</p>

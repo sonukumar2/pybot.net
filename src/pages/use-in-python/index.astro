@@ -1,0 +1,193 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import hello from '../../assets/use/hello.png';
+import two from '../../assets/use/two.png';
+import keep from '../../assets/use/keep.png';
+import serve from '../../assets/use/serve.png';
+import featured from '../../assets/use/featured.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const SRC = `${REPO}/blob/7d63c7f`;
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'Use PyBot in your own Python script: one import from bot.runtime, 1.7 s to import with cached bytecode, 130 MB of process memory, 2.6 KB of memory as JSON after 2 turns. A terminal runs hello.py and PyBot answers You\'re Sam';
+
+const startup = [
+  { what: 'Import bot.runtime, no bytecode cache', t: '3.1 s', range: '3.06 to 3.16 s, 11 runs', mem: '194 to 216 MB' },
+  { what: 'Import bot.runtime, cached bytecode', t: '1.7 s', range: '1.67 to 1.74 s, 6 runs', mem: '128 to 131 MB' },
+  { what: 'First reply in a new process (the egg question)', t: '1.0 s', range: '0.97 to 1.02 s, 9 runs', mem: '' },
+  { what: 'Whole hello.py, no cache', t: '5.8 s', range: '5.78 and 5.96 s', mem: '' },
+  { what: 'Whole hello.py, cached', t: '4.4 s', range: '4.32 to 4.38 s, 3 runs', mem: '' },
+];
+const replies = [
+  { q: 'how long should i boil an egg', t: '1.02', r: 'Lower eggs into already boiling water: 6 minutes for a runny yolk…', note: 'first reply' },
+  { q: 'why do onions make you cry', t: '0.35', r: 'Cutting an onion breaks its cells and releases a gas…' },
+  { q: 'what is the capital of france', t: '0.28', r: 'Paris.' },
+  { q: 'how do i get rid of limescale in a kettle', t: '0.38', r: 'Half fill the kettle with equal parts water and white vinegar…' },
+  { q: 'tell me a joke', t: '0.13', r: 'What do you call a sleeping bull? A bulldozer.' },
+  { q: 'what is 17 times 23', t: '2.40', r: 'That\'s 391.' },
+  { q: 'how do i make pancakes', t: '0.23', r: 'For about 12 thin pancakes, whisk 100g plain flour, 2 eggs…' },
+  { q: 'is it going to rain today', t: '0.45', r: 'No live weather from me, sorry.…' },
+  { q: 'what is photosynthesis', t: '0.11', r: 'Plants use sunlight to turn carbon dioxide from the air…' },
+  { q: 'how many legs does a spider have', t: '0.22', r: 'A hutch the size of a small shed, not the one in the shop: a rabbit ne…', note: 'wrong topic' },
+];
+const odd = [
+  { x: '""', r: 'Go ahead, I\'m listening.', m: 'greeting' },
+  { x: '"   "', r: 'Go ahead, I\'m listening.', m: 'greeting' },
+  { x: 'None', r: 'Hello!', m: 'None' },
+  { x: '42', r: 'Hello!', m: 'None' },
+];
+---
+<Base
+  title="Use PyBot in your own Python script: 2 lines, tested | pybot.net"
+  description="Call PyBot from Python with from bot.runtime import reply and one dict per conversation. Tested: import times, reply times, saving memory to JSON, and a small HTTP server."
+  image="/og/use-in-python.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/how-it-picks-a-reply/">How it picks</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 8 December 2026 · bot commit 24cbc04 · Python 3.12.5 · macOS</p>
+    <h1>Use PyBot in your own Python script</h1>
+    <p class="lede">PyBot's command line is a wrapper. The bot itself is one function, <code>reply(text, memory)</code>, in <code>bot/runtime.py</code>. You pass it a line and a dict, and it returns a string. The dict is the conversation. We tested what that means in practice: how long it takes, how to keep a conversation between runs, and how to put it behind a small web server.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>The smallest script</h2>
+    <p>Save this as <code>hello.py</code> in the PyBot folder, next to <code>pybot.py</code>, and run it with <code>python3 hello.py</code>. Nothing needs installing.</p>
+    <pre>{`from bot.runtime import reply
+
+memory = {}
+print(reply("hi, i'm Sam", memory))
+print(reply("what's my name?", memory))`}</pre>
+    <figure><Image src={hello} {widths} {sizes} alt="Terminal: cat hello.py, then python3 hello.py prints Nice to meet you, Sam. What can I help with? and You're Sam. Arrow points to You're Sam" /></figure>
+    <p>The second answer works because both calls got the same <code>memory</code> dict. PyBot changes the dict in place. You never need to read it.</p>
+
+    <h2>reply() and turn()</h2>
+    <p><a href={`${SRC}/bot/runtime.py`} target="_blank" rel="noopener"><code>bot/runtime.py</code></a> has two functions you can call:</p>
+    <ul>
+      <li><code>reply(text, memory)</code> returns the reply as a string.</li>
+      <li><code>turn(text, memory)</code> returns a dict with three keys: <code>reply</code>, <code>module</code> (the module that won, or <code>None</code>) and <code>candidates</code> (every reply that was offered). Our <a href="/how-it-picks-a-reply/">trace script</a> is built on it.</li>
+    </ul>
+    <p>The file's header says it is a fixed interface and that bot logic goes in <code>bot/modules/</code>. <code>reply()</code> is just <code>turn(text, memory)["reply"]</code>.</p>
+    <p>It did not raise an error on any input we tried. A module that fails is skipped, and a turn with no reply at all returns <code>Hello!</code>:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">text</th><th scope="col">reply</th><th scope="col">module</th></tr></thead>
+      <tbody>{odd.map((o) => <tr><td class="mono">{o.x}</td><td>{o.r}</td><td><code>{o.m}</code></td></tr>)}</tbody>
+    </table></div>
+    <p>So check for <code>module is None</code> if you need to know that PyBot had nothing to say. A <code>greeting</code> reply can also mean that: in our <a href="/how-it-picks-a-reply/">trace of a weather question</a>, <code>greeting</code> was the only module that answered.</p>
+
+    <h2>One dict per conversation</h2>
+    <p>Two dicts are two separate conversations. A new empty dict is a new conversation, which is what <code>/reset</code> does in the chat.</p>
+    <figure><Image src={two} {widths} {sizes} alt="Terminal: two.py keeps a dict for Sam and one for Priya. PyBot answers You're Sam, You're Priya, and for a new empty dict I don't know it yet, you haven't said. Arrows point to the three answers" /></figure>
+    <p>We did not test two conversations running at the same time in different threads. All our tests ran one turn at a time.</p>
+
+    <h2>Keep a conversation between runs</h2>
+    <p>After two turns the dict had 10 keys, such as <code>user</code>, <code>asked</code> and <code>turns</code>. It saved to JSON as 2,601 bytes, and loading it back gave a dict equal to the original. That means you can store a conversation in a file or a database and carry on later. This script does it with a file:</p>
+    <pre>{`import json, os, sys
+from bot.runtime import reply
+
+FILE = "memory.json"
+memory = {}
+if os.path.exists(FILE):
+    with open(FILE) as f:
+        memory = json.load(f)
+print(reply(sys.argv[1], memory))
+with open(FILE, "w") as f:
+    json.dump(memory, f)`}</pre>
+    <p>Each line below is a new Python process. The name and the follow-up "how long does that take" still work, because the earlier turns are in <code>memory.json</code>. After four turns the file was 4,296 bytes.</p>
+    <figure><Image src={keep} {widths} {sizes} alt="Terminal: four runs of keep.py. The second run answers You're Sam and the fourth answers 6 to 10 minutes to how long does that take. Arrows point to both" /></figure>
+    <p><code>memory["turns"]</code> holds every turn as <code>{`{"user": ..., "bot": ..., "module": ...}`}</code>. The runtime says to read it and never change it. We did not test how big the dict gets over a long conversation.</p>
+
+    <h2>How long it takes</h2>
+    <p>Importing PyBot means loading about 640,000 lines of Python, so it is slow the first time and faster once Python has cached the compiled bytecode. Python caches it by default. Our shell had <code>PYTHONDONTWRITEBYTECODE=1</code> set, so we timed both ways. "Memory" is the peak size of the process, from <code>resource.getrusage</code>.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Typical</th><th scope="col">Measured</th><th scope="col">Memory</th></tr></thead>
+      <tbody>{startup.map((s) => <tr><td>{s.what}</td><td class="mono">{s.t}</td><td>{s.range}</td><td>{s.mem}</td></tr>)}</tbody>
+    </table></div>
+    <p>The very first cached run, the one that writes the cache, took 3.29 s to import. <code>pip install .</code> writes the cache during the install, so an installed copy imports in 1.7 s from the first run.</p>
+    <p>The first reply in a process took about a second. We timed that on the egg question each time. The same egg question took 0.21 to 0.32 s when asked again in the same process. Load PyBot once and keep the process running, rather than starting Python for each message.</p>
+    <p>Ten questions in one process, each with a new empty dict:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Question</th><th scope="col">Seconds</th><th scope="col">Reply starts</th></tr></thead>
+      <tbody>{replies.map((r) => <tr><td>{r.q}{r.note && <span class="tag">{r.note}</span>}</td><td class="mono">{r.t}</td><td>{r.r}</td></tr>)}</tbody>
+    </table></div>
+    <p>After the first reply, the median was 0.28 s. Arithmetic was the slow case: "what is 17 times 23" took 2.27 to 3.07 s over three runs, and "what is 9 times 8" took 3.21 s. When we timed each module on the sum, the time was spread over several of them, the largest being <code>said_fact_back</code> at 0.93 s. The spider question got a reply about rabbit hutches. Using the code does not change what PyBot knows.</p>
+
+    <h2>Use it from another folder</h2>
+    <p><code>from bot.runtime import reply</code> only works when Python can see the <code>bot</code> folder. From any other folder it fails with <code>ModuleNotFoundError: No module named 'bot'</code>. There are two ways round that, and both worked for us.</p>
+    <p><b>Add the folder to the path.</b> Put the PyBot folder, the one that holds <code>bot/</code>, at the front of <code>sys.path</code>:</p>
+    <pre>{`import sys
+sys.path.insert(0, "/path/to/pybot")  # the folder that holds bot/
+from bot.runtime import reply`}</pre>
+    <p><b>Install it into a virtual environment.</b> From the PyBot folder:</p>
+    <pre>{`python3 -m venv ../pybot-env
+../pybot-env/bin/pip install .`}</pre>
+    <p>The install took 7 s. Any script run with <code>../pybot-env/bin/python</code> can then import <code>bot</code> from any folder. The package is installed under the name <code>bot</code>, with 528 Python files and 68 MB including the bytecode, so it would clash with any other package called <code>bot</code> in the same environment. Do not run <code>pip install pybot</code>: that name on PyPI is <a href="/install/#pip">a different project</a>.</p>
+
+    <h2>A small web server</h2>
+    <p>This keeps one memory dict per session in a plain dict and answers JSON over HTTP. It uses only Python's standard library, like PyBot.</p>
+    <pre>{`# serve.py - save next to pybot.py, then: python3 serve.py
+# POST {"session": "...", "text": "..."} to http://127.0.0.1:8765/ and get {"reply": "..."} back.
+import json
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from bot.runtime import turn
+
+sessions = {}  # one memory dict per conversation
+
+
+class Chat(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        memory = sessions.setdefault(body["session"], {})
+        result = turn(body["text"], memory)
+        out = json.dumps({"reply": result["reply"], "module": result["module"]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(out)
+
+
+print("PyBot on http://127.0.0.1:8765")
+HTTPServer(("127.0.0.1", 8765), Chat).serve_forever()`}</pre>
+    <p>Started in the background and tested with <code>curl</code>, two sessions kept their names apart:</p>
+    <figure><Image src={serve} {widths} {sizes} alt="Terminal: serve.py runs in the background. curl sends hi, I am Sam and hi, I am Priya in two sessions, then what is my name in Sam's session, and the server answers You're Sam from memory_store. Arrow points to it" /></figure>
+    <p>In a separate run, <code>curl</code> reported 0.23 to 0.70 s for the greetings, 1.72 and 1.85 s for the two name questions, and 0.39 s for the egg question. <code>HTTPServer</code> handles one request at a time, which avoids the untested question of threads. It is an example for your own machine. It has no error handling, no limits and no login, and it keeps every session in memory until it stops.</p>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>Windows, Linux, and Python versions other than 3.12.5.</li>
+      <li>Several turns running at once in threads or with asyncio.</li>
+      <li>Long conversations: how large the memory dict grows, and whether replies slow down.</li>
+      <li>The <code>-s</code> seed. <code>pybot.py</code> only calls <code>random.seed(N)</code>. We tried six seeds on five prompts and got the same reply every time, so we could not show what it changes.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. <code>hello.py</code>, <code>two.py</code>, <code>keep.py</code> and <code>serve.py</code> are our scripts, not part of PyBot.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 832px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; font: 400 12px/1.6 var(--mono); color: var(--accent-ink); background: var(--raised); white-space: nowrap; }
+  b { font-weight: 500; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>
