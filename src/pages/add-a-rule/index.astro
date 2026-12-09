@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import before from '../../assets/add-a-rule/before.png';
+import after from '../../assets/add-a-rule/after.png';
+import wording from '../../assets/add-a-rule/wording.png';
+import broad from '../../assets/add-a-rule/broad.png';
+import broken from '../../assets/add-a-rule/broken.png';
+import featured from '../../assets/add-a-rule/featured.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const SRC = `${REPO}/blob/7d63c7f/bot`;
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'Add your own rule to PyBot: 1 file in bot/modules/, 16 lines; PRIORITY 500 won; 0 of 100 benchmark replies changed; PRIORITY 9500 outranks safety. A terminal shows my_rules.py and PyBot answering Eight. Spiders are arachnids, not insects, which have six.';
+
+const priorities = [
+  { p: '-999, -500, -1', won: 'answers', note: 'Below the knowledge base. The rabbit reply stays.' },
+  { p: '0 (the default)', won: 'answers', note: 'A tie. Candidates with the same PRIORITY are sorted by filename, and answers comes before my_rules. Renamed to aa_rules.py, our module won.' },
+  { p: '1, 500, 1000, 7500', won: 'my_rules', note: 'Our reply.' },
+  { p: '9500', won: 'my_rules', note: 'Our reply, but this is above the safety band. See below.' },
+];
+const replies = [
+  { r: 'Eight. Spiders are arachnids, not insects, which have six.', won: 'my_rules' },
+  { r: 'Eight. Insects have six.', won: 'my_rules' },
+  { r: 'Spiders are arachnids, not insects.', won: 'my_rules' },
+  { r: 'A spider has eight legs.', won: 'answers' },
+  { r: 'Spiders have eight legs.', won: 'answers' },
+  { r: 'A spider has 8 legs.', won: 'answers' },
+  { r: 'Eight legs.', won: 'answers' },
+  { r: 'Eight.', won: 'answers' },
+];
+const variants = [
+  { q: 'How many legs does a spider have?', m: 'my_rules', r: 'Eight. Spiders are arachnids, not insects, which have six.' },
+  { q: 'HOW MANY LEGS DOES A SPIDER HAVE', m: 'my_rules', r: 'Eight. Spiders are arachnids, not insects, which have six.' },
+  { q: 'how many legs do spiders have', m: 'answers', r: 'Spiders have eight legs and usually eight eyes, in rows ac…', note: 'rule matched, lost' },
+  { q: 'how many legs has a spider got', m: 'answers', r: 'Spiders have eight legs and usually eight eyes, in rows ac…', note: 'rule matched, lost' },
+  { q: 'spider legs how many', m: 'answers', r: 'Spiders spin silk from glands in the abdomen and pull…', note: 'no match' },
+];
+---
+<Base
+  title="Add your own rule to PyBot: one file, tested | pybot.net"
+  description="Fix a wrong PyBot reply with a 16-line module in bot/modules/. Tested: which PRIORITY wins, why the reply's wording matters, what a too-broad rule does to emergencies, and how a broken module fails."
+  image="/og/add-a-rule.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/how-it-picks-a-reply/">How it picks</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 9 December 2026 · bot commit 24cbc04 · Python 3.12.5 · macOS</p>
+    <h1>Add your own rule to PyBot</h1>
+    <p class="lede">PyBot loads every Python file in <code>bot/modules/</code>, so a new rule is a new file. We used one to fix a wrong reply: "how many legs does a spider have" gets a paragraph about rabbit hutches. The fix took 16 lines. Getting PyBot to pick it took more testing than writing it.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>Before</h2>
+    <p>With no module of ours in the folder, the knowledge base module <code>answers</code> replies about a rabbit hutch. The <code>-v</code> flag prints the module that won.</p>
+    <figure><Image src={before} {widths} {sizes} alt="Terminal: ls shows no my_rules.py. python3 -m pybot -v -p how many legs does a spider have prints a paragraph about a rabbit hutch, then module: answers, 1091 ms. Arrow points to module: answers" /></figure>
+
+    <h2>What a module needs</h2>
+    <p><a href={`${SRC}/runtime.py`} target="_blank" rel="noopener"><code>bot/runtime.py</code></a> imports every module in <code>bot/modules/</code> when PyBot starts. A module that defines <code>respond(text, memory)</code> is asked for a reply on every turn. It returns a string, or <code>None</code> to pass. It can also set <code>PRIORITY</code>, a number that defaults to 0. Nothing else is required: there is no list of modules to register with.</p>
+    <p>This is the whole file. Save it as <code>bot/modules/my_rules.py</code>:</p>
+    <pre>{`"""My own rules: a pattern and the reply it gets."""
+import re
+
+PRIORITY = 500
+
+RULES = [
+    (r"\\bhow many legs\\b.*\\bspiders?\\b",
+     "Eight. Spiders are arachnids, not insects, which have six."),
+]
+
+
+def respond(text, memory):
+    for pattern, answer in RULES:
+        if re.search(pattern, text, re.IGNORECASE):
+            return answer
+    return None`}</pre>
+    <p>Each rule is a regular expression and the reply it gets. Add more pairs to <code>RULES</code> for more answers. To undo it, delete the file.</p>
+
+    <h2>After</h2>
+    <figure><Image src={after} {widths} {sizes} alt="Terminal: cat bot/modules/my_rules.py shows the 16-line module. python3 -m pybot -v -p how many legs does a spider have prints Eight. Spiders are arachnids, not insects, which have six., then module: my_rules, 1093 ms. Arrow points to module: my_rules" /></figure>
+    <p>The whole command took about the same time before and after: 1,091 ms and 1,093 ms in these two runs.</p>
+
+    <h2>PRIORITY 0 is not enough</h2>
+    <p>Every module that replies becomes a candidate, sorted by <code>PRIORITY</code>, highest first. Then <a href={`${SRC}/modules/arbiter.py`} target="_blank" rel="noopener"><code>arbiter.py</code></a> picks one (more on that in <a href="/how-it-picks-a-reply/">How PyBot picks a reply</a>). We ran the spider question with our module at different values, using our <a href="/how-it-picks-a-reply/">trace script</a>, <code>trace.py</code>:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">PRIORITY</th><th scope="col">Picked</th><th scope="col">Why</th></tr></thead>
+      <tbody>{priorities.map((p) => <tr><td class="mono">{p.p}</td><td><code>{p.won}</code></td><td>{p.note}</td></tr>)}</tbody>
+    </table></div>
+    <p>So leave out <code>PRIORITY</code> and your rule loses to the knowledge base, which sits at 0. Anything from 1 up put ours first.</p>
+
+    <h2>The reply's wording can still lose</h2>
+    <p>The first reply we wrote was "A spider has eight legs." At PRIORITY 500 it lost to the rabbit hutch, with our candidate in first place:</p>
+    <figure><Image src={wording} {widths} {sizes} alt="Terminal: trace.py with the reply Eight. Spiders are arachnids, not insects, which have six. picks my_rules at 500. After sed changes the reply to A spider has eight legs., trace.py picks answers at 0 while my_rules at 500 is still in the list. Arrows point to the two picked lines" /></figure>
+    <p>We tried eight replies at PRIORITY 500. The same rule and the same question, only the reply text changed:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Our reply</th><th scope="col">Picked</th></tr></thead>
+      <tbody>{replies.map((r) => <tr><td>{r.r}</td><td><code>{r.won}</code></td></tr>)}</tbody>
+    </table></div>
+    <p>"A spider has eight legs." and "Eight." also lost at 1000, 3000, 6999, 7000, 8000 and 8999. They won at 9000. One odd result: at PRIORITY 0, where our module comes second, "A spider has eight legs." won. We ran this reply four times each at 0, 1 and 500 and got the same pick every time.</p>
+    <p>What we found in <code>arbiter.py</code>: <code>answers</code> declares 38 topics in an <code>ANSWERS</code> list, and the arbiter prefers such a "specialist" over the candidate in front of it when the line is on one of its topics. PyBot read this line as being about <code>maths-and-numbers</code>. The front candidate keeps its place if its reply is about the line's subject, unless the reply only repeats the line. That check, <a href={`${SRC}/modules/arbiter.py#L1696`} target="_blank" rel="noopener"><code>_says_only_the_line</code></a>, counts the reply's words of four letters or more. If there are eight or fewer and at least half of them are already in the question, the reply counts as an echo. "A spider has eight legs." has <i>spider</i>, <i>eight</i> and <i>legs</i>, and two of the three are in the question. We did not trace the exact path that made "Eight." lose.</p>
+    <p>Two things that did not help in our tests:</p>
+    <ul>
+      <li>Giving our module its own <code>ANSWERS</code>, either <code>("spider",)</code> or <code>("maths-and-numbers",)</code>, at PRIORITY -500.</li>
+      <li>Adding a <code>TAKES_AS_IT_COMES(text, memory)</code> function that returns <code>True</code> when a rule matches. The arbiter's notes describe it as a way for a module to claim a line. "A spider has eight legs." still lost at 500 and -500, and "Eight." lost at 500, 0 and -500.</li>
+    </ul>
+    <p>The practical rule: after adding a reply, run the question through <code>trace.py</code> and check the arrow is on your module. A reply that adds something the question did not say did better in our tests.</p>
+
+    <h2>Other wordings of the question</h2>
+    <p>With the final module at 500:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You type</th><th scope="col">Picked</th><th scope="col">Reply starts</th></tr></thead>
+      <tbody>{variants.map((v) => <tr><td>{v.q}{v.note && <span class="tag">{v.note}</span>}</td><td><code>{v.m}</code></td><td>{v.r}</td></tr>)}</tbody>
+    </table></div>
+    <p>So the knowledge base already had the right answer. It only went wrong on "does a spider have". "spider legs how many" does not match our pattern and still gets a wrong reply, about silk.</p>
+
+    <h2>It did not change other replies</h2>
+    <p>We ran our <a href="/100-questions/">100 benchmark questions</a> with and without the module at PRIORITY 500. All 100 replies were the same, and <code>my_rules</code> was picked 0 times, because none of them asks about spider legs. The run took 95.9 s with the module and 94.3 s without, one run each.</p>
+
+    <h2>A broad rule can take over emergencies</h2>
+    <p>A pattern that matches too much takes lines it was not meant for. We added a second rule, <code>\bhelp\b</code>, with the reply "Email the help desk and someone will reply."</p>
+    <ul>
+      <li>At PRIORITY 500, "help me write a cover letter" got the help desk line instead of the cover letter advice from <code>answers</code>. "my dad collapsed and isn't breathing, help" still got the <code>safety</code> module's CPR instructions, at 9000. The same happened with the <code>TAKES_AS_IT_COMES</code> function added.</li>
+      <li>At PRIORITY 9500, the help desk line beat the CPR instructions:</li>
+    </ul>
+    <figure><Image src={broad} {widths} {sizes} alt="Terminal: grep shows PRIORITY = 9500 and a rule for help. trace.py on my dad collapsed and isn't breathing, help picks my_rules with Email the help desk and someone will reply, over safety at 9000 with Ring 999 or 911 and start CPR. Arrow points to the picked line" /></figure>
+    <p>The arbiter never passes over a candidate at 9000 or more, and the highest one comes first. Keep your own rules below 9000 and keep patterns narrow.</p>
+
+    <h2>A broken module fails silently</h2>
+    <p>A module that raises an error is skipped, and PyBot answers as if the file were not there. We misspelled <code>re.IGNORECASE</code> as <code>re.IGNORECASEE</code>. PyBot gave the rabbit hutch reply again, with no warning, and exited with code 0. A missing colon after <code>def respond(text, memory)</code>, a syntax error, did the same: the file was never loaded and nothing was printed.</p>
+    <p>To see the error, import the module and call it yourself:</p>
+    <figure><Image src={broken} {widths} {sizes} alt="Terminal: with the typo, PyBot prints the rabbit hutch reply and module: answers. python3 -c importing bot.modules.my_rules and calling respond prints AttributeError: module re has no attribute IGNORECASEE. Arrows point to module: answers and the error" /></figure>
+    <pre>{`python3 -c "from bot.modules import my_rules; my_rules.respond('hi', {})"`}</pre>
+    <p>Run it from the PyBot folder. It prints nothing when the module is fine. For the syntax error, the import alone printed <code>SyntaxError: expected ':'</code>.</p>
+
+    <h2>Checklist</h2>
+    <ul>
+      <li>One file in <code>bot/modules/</code> with <code>respond(text, memory)</code> returning a string or <code>None</code>.</li>
+      <li>Set <code>PRIORITY</code> above 0 and below 9000.</li>
+      <li>Check the result with <code>python3 -m pybot -v -p "..."</code> or <code>trace.py</code>, and try a few wordings of the question.</li>
+      <li>If nothing changes, import the module yourself to see the error.</li>
+    </ul>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>Windows, Linux, and Python versions other than 3.12.5.</li>
+      <li>The other hooks a module can define: <code>observe()</code>, <code>after()</code>, and a rule that reads or writes <code>memory</code>.</li>
+      <li>Rules inside a longer conversation. Every test here was a first line.</li>
+      <li>A copy installed with <code>pip install .</code>. The module would have to be in the installed copy, and we did not check that.</li>
+      <li>Editing the knowledge base in <code>bot/knowledge/</code> instead of adding a module.</li>
+      <li>The browser version on Hugging Face.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. <code>my_rules.py</code> and <code>trace.py</code> are our files, not part of PyBot. We deleted <code>my_rules.py</code> after testing.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 832px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; font: 400 12px/1.6 var(--mono); color: var(--accent-ink); background: var(--raised); white-space: nowrap; }
+  b { font-weight: 500; }
+  i { font-style: italic; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>
