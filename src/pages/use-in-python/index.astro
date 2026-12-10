@@ -152,6 +152,7 @@ HTTPServer(("127.0.0.1", 8765), Chat).serve_forever()`}</pre>
     <p>Started in the background and tested with <code>curl</code>, two sessions kept their names apart:</p>
     <figure><Image src={serve} {widths} {sizes} alt="Terminal: serve.py runs in the background. curl sends hi, I am Sam and hi, I am Priya in two sessions, then what is my name in Sam's session, and the server answers You're Sam from memory_store. Arrow points to it" /></figure>
     <p>In a separate run, <code>curl</code> reported 0.23 to 0.70 s for the greetings, 1.72 and 1.85 s for the two name questions, and 0.39 s for the egg question. <code>HTTPServer</code> handles one request at a time, which avoids the untested question of threads. It is an example for your own machine. It has no error handling, no limits and no login, and it keeps every session in memory until it stops.</p>
+    <p>The Hugging Face demo needs no server: it runs PyBot inside the browser. We measured that in <a href="/pyodide/">How PyBot runs in the browser with Pyodide</a>.</p>
 
     <h2>What we did not test</h2>
     <ul>

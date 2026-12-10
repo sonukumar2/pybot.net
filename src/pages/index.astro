@@ -152,6 +152,7 @@ echo "how long should i boil an egg" | python3 -m pybot
 pip install .</code></pre>
           <p class="note">Got an error? <a href="/install/">Install PyBot on a Mac, with the 4 errors we hit</a></p>
           <p class="note">Calling it from code? <a href="/use-in-python/">Use PyBot in your own Python script</a>: one import, one dict per conversation.</p>
+          <p class="note">Rather not install it? <a href="/pyodide/">How PyBot runs in the browser with Pyodide</a>: what the demo downloads, how long it takes, and what works offline.</p>
           <p class="note">Wrong reply? <a href="/add-a-rule/">Add your own rule to PyBot</a>: one file in <code>bot/modules/</code>, and the PRIORITY that makes it win.</p>
           <p class="note">In the chat, <kbd>/reset</kbd> clears the conversation and <kbd>/exit</kbd> quits. Piped lines share one conversation, so a later line can ask "what's my name?" and get the earlier answer.</p>
         </div>
@@ -177,7 +178,7 @@ pip install .</code></pre>
     <section id="demo" class="sec wrap">
       <div class="sec-head">
         <h2>The browser demo shows which file answered</h2>
-        <p>The <a href={SPACE} rel="noopener" target="_blank">Hugging Face Space</a> runs the same bot inside your browser with Pyodide, CPython compiled to WebAssembly. The Space only serves files. It took about 4 seconds to become ready on our first visit, and it caches the bot bundle for the next one.</p>
+        <p>The <a href={SPACE} rel="noopener" target="_blank">Hugging Face Space</a> runs the same bot inside your browser with Pyodide, CPython compiled to WebAssembly. The Space only serves files. On 10 December 2026 it downloaded 29.7 MB and took about 15 seconds to become ready on a first visit, and 5.5 seconds on the next, because it caches the bot bundle. Details in <a href="/pyodide/">How PyBot runs in the browser with Pyodide</a>.</p>
       </div>
       <figure class="shot">
         <Image src={spaceChat} alt="The PyBot Hugging Face Space: a chat on the left asking for tea instructions, 17 times 23 and the user's name, and a treemap of PyBot's files on the right with memory_store highlighted as the winning module" widths={[680, 1360, 2040]} sizes="(max-width: 1200px) 100vw, 1152px" />
