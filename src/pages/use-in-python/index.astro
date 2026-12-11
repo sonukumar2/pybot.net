@@ -96,7 +96,7 @@ with open(FILE, "w") as f:
     json.dump(memory, f)`}</pre>
     <p>Each line below is a new Python process. The name and the follow-up "how long does that take" still work, because the earlier turns are in <code>memory.json</code>. After four turns the file was 4,296 bytes.</p>
     <figure><Image src={keep} {widths} {sizes} alt="Terminal: four runs of keep.py. The second run answers You're Sam and the fourth answers 6 to 10 minutes to how long does that take. Arrows point to both" /></figure>
-    <p><code>memory["turns"]</code> holds every turn as <code>{`{"user": ..., "bot": ..., "module": ...}`}</code>. The runtime says to read it and never change it. We did not test how big the dict gets over a long conversation.</p>
+    <p><code>memory["turns"]</code> holds every turn as <code>{`{"user": ..., "bot": ..., "module": ...}`}</code>. The runtime says to read it and never change it. Over 107 turns the dict grew to 81 KB and replies got slower: see <a href="/what-it-remembers/">What PyBot remembers</a>.</p>
 
     <h2>How long it takes</h2>
     <p>Importing PyBot means loading about 640,000 lines of Python, so it is slow the first time and faster once Python has cached the compiled bytecode. Python caches it by default. Our shell had <code>PYTHONDONTWRITEBYTECODE=1</code> set, so we timed both ways. "Memory" is the peak size of the process, from <code>resource.getrusage</code>.</p>
@@ -158,7 +158,6 @@ HTTPServer(("127.0.0.1", 8765), Chat).serve_forever()`}</pre>
     <ul>
       <li>Windows, Linux, and Python versions other than 3.12.5.</li>
       <li>Several turns running at once in threads or with asyncio.</li>
-      <li>Long conversations: how large the memory dict grows, and whether replies slow down.</li>
       <li>The <code>-s</code> seed. <code>pybot.py</code> only calls <code>random.seed(N)</code>. We tried six seeds on five prompts and got the same reply every time, so we could not show what it changes.</li>
     </ul>
   </main>

@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import nameShot from '../../assets/remembers/name.png';
+import factsShot from '../../assets/remembers/facts.png';
+import missShot from '../../assets/remembers/miss.png';
+import resetShot from '../../assets/remembers/reset.png';
+import pipeShot from '../../assets/remembers/pipe.png';
+import featured from '../../assets/remembers/featured.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const SRC = `${REPO}/blob/7d63c7f`;
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'What PyBot remembers: after 103 turns it still recalled the name, city and dog; memory was 81 KB as JSON; median reply time went from 0.81 s for the first 20 questions to 1.51 s for the last 20; /reset is just a message when input is piped. A terminal shows PyBot accepting a name change to Alex, then forgetting it after don\'t call me Alex';
+
+const fixes = [
+  { said: ['I live in Leeds', 'sorry, I meant York'], ask: 'where do I live?', r: 'You live in York.', m: 'memory_store', ok: true },
+  { said: ["hi, i'm Sam", 'actually my name is Alex'], ask: "what's my name?", r: "You're Alex.", m: 'memory_store', ok: true },
+  { said: ['I have two kids', "actually it's three kids"], ask: 'how many kids do I have?', r: 'You said: "actually it\'s three kids".', m: 'said_fact_back', ok: true, note: 'quotes the line, no number' },
+];
+const follow = [
+  { before: 'how long should i boil an egg', q: 'and for a soft one?', r: 'For a soft one, 5 to 6 minutes: 5 leaves the yolk running, 6 gives a set white with a soft middle.…', ok: 'yes' },
+  { before: 'how long should i boil an egg → tell me a joke', q: 'how long does that take', r: '6 to 10 minutes', ok: 'yes, past a joke' },
+  { before: 'what is the capital of France', q: 'and Germany?', r: 'Berlin, since reunification in 1990.', ok: 'yes' },
+  { before: '… → and Germany?', q: 'how many people live there?', r: 'That number moves every year and it depends where the line is drawn, so the body that publishes it is the one to quote…', ok: 'no figure' },
+  { before: '… → and for a soft one?', q: 'why?', r: "I don't know why, and I'd rather say so than invent one. What happens just before it goes wrong?", ok: 'no' },
+];
+const growth = [
+  { t: '1', b: '2,351' }, { t: '3', b: '3,693' }, { t: '4', b: '8,064' }, { t: '28', b: '31,564' },
+  { t: '53', b: '47,650' }, { t: '78', b: '66,861' }, { t: '103', b: '80,945' },
+];
+const keys = [
+  { k: 'turns', b: '41,532', n: '103 turns, every one kept' },
+  { k: 'facts_log', b: '18,930', n: '111 entries' },
+  { k: 'topics', b: '12,914', n: '67 entries' },
+  { k: 'understood', b: '3,021', n: '' },
+  { k: 'user', b: '526', n: 'what it knows about you, 10 keys' },
+  { k: '', b: '3,710', n: 'the other 15 keys together' },
+];
+const slow = [
+  { n: '18', q: "I've been feeling really stressed out lately…", a: '11.1 / 11.8', f: '2.1' },
+  { n: '91', q: "I'm having some issues with my manager at work…", a: '10.5 / 10.9', f: '10.4' },
+  { n: '92', q: "I'm looking for information about factory work environments…", a: '16.1 / 17.8', f: '2.6' },
+];
+---
+<Base
+  title="What PyBot remembers: names, facts, corrections and /reset, tested | pybot.net"
+  description="We told PyBot a name and facts, corrected them, asked 100 other questions and used /reset. What it kept, what it got wrong, how big its memory grew and how much slower it got."
+  image="/og/what-it-remembers.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/how-it-picks-a-reply/">How it picks</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 11 December 2026 · bot commit 24cbc04 · Python 3.12.5 · macOS</p>
+    <h1>What PyBot remembers</h1>
+    <p class="lede">PyBot keeps everything about a conversation in one Python dict. We told it a name and some facts, changed them, took one back, asked 100 unrelated questions in the same conversation and then asked for the facts again. We also checked what <code>/reset</code> does, and when it does nothing.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>Where the memory lives</h2>
+    <p>Each turn, <a href={`${SRC}/bot/runtime.py`} target="_blank" rel="noopener"><code>bot/runtime.py</code></a> passes the same dict to every module. The memory store module, <code>memory_store</code>, reads every line you type and writes what it finds into <code>memory["user"]</code>. When you ask about yourself, it answers from there. It has <code>PRIORITY</code> 7000, so its answer usually wins over ordinary replies (see <a href="/how-it-picks-a-reply/">how PyBot picks a reply</a>).</p>
+    <p>Nothing is written to disk. The dict lives as long as the Python process. Close the chat and it is gone, unless you save the dict yourself, as in <a href="/use-in-python/">our keep.py example</a>.</p>
+
+    <h2>Names: set, changed, taken back</h2>
+    <p>A name change works in one line, and "don't call me Alex" removes the name altogether:</p>
+    <figure><Image src={nameShot} {widths} {sizes} alt="Terminal chat: hi, i'm Sam; actually my name is Alex gets Alex, not Sam, got it; what's my name gets You're Alex; don't call me Alex gets My mistake on Alex. What should I call you?; what's my name gets You haven't told me your name yet. Arrows point to the change and to the last reply" /></figure>
+    <p>After that last turn, <code>memory["user"]</code> was an empty dict. The name was not fully forgotten, though. <code>memory["facts_log"]</code> still held both lines, with the turn each came from:</p>
+    <pre>{`[{"key": "name", "value": "Sam", "turn": 0, "text": "my name is Sam"},
+ {"key": "name", "value": "Alex", "turn": 1, "text": "no wait, call me Alex"}]`}</pre>
+    <p>That run used slightly different wording ("my name is Sam", "no wait, call me Alex") and got the same replies. If you store saved conversations, the old name is still in the file.</p>
+
+    <h2>Facts about you</h2>
+    <p>Four plain statements, then three questions:</p>
+    <figure><Image src={factsShot} {widths} {sizes} alt="Terminal chat: I live in Leeds, I work as a nurse, I have a dog called Rex, I have two kids. PyBot then answers You live in Leeds, You've got a dog called Rex, and to what do you know about me: You've told me you're a nurse in Leeds; you've got a dog called Rex and two kids. Arrow points to the summary" /></figure>
+    <p>This is what those four lines left in <code>memory["user"]</code>:</p>
+    <pre>{`{"places": ["Leeds"], "home": true, "city": "Leeds", "job": "nurse",
+ "pets": [{"animal": "dog", "name": "Rex"}], "kids": 2}`}</pre>
+    <p>The wording changes between runs ("A nurse — nice one." in one run, "Nurse — good to know." in another). The summary did too: another run began "Here's what you've told me:". The facts in the answers were the same each time.</p>
+
+    <h2>A recall question that goes wrong</h2>
+    <p>"What did I say my job was?" is answered by a different module, <code>said_fact_back</code> (<code>PRIORITY</code> 7050, just above the store), which quotes one of your earlier lines. With another statement in between, it quoted the wrong one:</p>
+    <figure><Image src={missShot} {widths} {sizes} alt="Terminal chat: I work as a nurse; my favourite colour is green gets decorating advice; what did I say my job was gets You told me: my favourite colour is green; what's my job gets You told me you're a nurse. Arrows point to the wrong and the right answer" /></figure>
+    <p>It did this in 3 runs out of 3. Without the colour line in between, the same question got "That one you did say: "I work as a nurse"." The shorter "what's my job?" went to <code>memory_store</code> and was right. So ask about a fact directly ("what's my job?", "where do I live?") rather than "what did I say…".</p>
+    <p>The colour line also shows something else: "my favourite colour is green" got advice about decorating with green, not an acknowledgement. The colour was still stored, and "what's my favourite colour?" got "You said green — that is your favourite colour."</p>
+
+    <h2>Corrections</h2>
+    <p>Each row is one new conversation: two lines, then the question.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You say</th><th scope="col">Then ask</th><th scope="col">PyBot</th><th scope="col">Module</th></tr></thead>
+      <tbody>{fixes.map((f) => <tr><td>{f.said.map((s, i) => <span class="said">{i ? '→ ' : ''}{s}</span>)}</td><td>{f.ask}</td><td>{f.r}{f.note && <span class="tag">{f.note}</span>}</td><td><code>{f.m}</code></td></tr>)}</tbody>
+    </table></div>
+    <p>The replies to the corrections themselves were "York — got it, I'll say York.", "Alex, not Sam — got it." and "Got it — it's three kids." The kids correction stuck, but the answer quotes your line instead of giving the number.</p>
+
+    <h2>Follow-up questions</h2>
+    <p>Short follow-ups use the turns before them. Each row continues the conversation in the first column.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Earlier</th><th scope="col">Follow-up</th><th scope="col">PyBot</th><th scope="col">Used the context?</th></tr></thead>
+      <tbody>{follow.map((f) => <tr><td>{f.before}</td><td>{f.q}</td><td>{f.r}</td><td>{f.ok}</td></tr>)}</tbody>
+    </table></div>
+    <p>"How long does that take" still meant the egg after a joke in between. "How many people live there?" after Germany got a general answer about population figures, not a number for Germany or Berlin. "Why?" got PyBot's stock "I don't know why" reply.</p>
+
+    <h2>100 questions later</h2>
+    <p>To see whether facts last, we told PyBot three things ("hi, i'm Sam", "I live in Leeds", "I have a dog called Rex"), then asked the <a href="/100-questions/">100 SmolTalkBench questions from our category test</a> in the same conversation, then asked for the facts back. Turn 107 asked "what do you know about me?". All four answers, word for word:</p>
+    <ul class="qa">
+      <li><b>what's my name?</b> Your name's Sam.</li>
+      <li><b>where do I live?</b> You live in Leeds.</li>
+      <li><b>what's my dog called?</b> You've got a dog called Rex and a puppy.</li>
+      <li><b>what do you know about me?</b> You've told me you're Sam; you're a student in Leeds; you've got a dog called Rex; you've got a puppy; you've got a cat; you like fall; you like sunny days; you mentioned your friend, sister; you're trying to eat healthier. What are the main food groups.</li>
+    </ul>
+    <p>The name, city and dog survived. But PyBot also stored facts from the benchmark questions, which are written in the first person. "I'm a student and I'm looking for some discounts on laptops" made the job "student". "I have a puppy…" and "…pet toys for my cat" added two pets. "Is it going to rain today?" stored "Rain" as a place, and a snow question stored "Snow". The summary also ends with a question copied from turn 99. In a real chat these would be your own statements, so most would be right. The weather ones would not.</p>
+    <p>The run left 111 entries in <code>facts_log</code>. We ran the whole test twice and got the same memory both times, byte for byte.</p>
+
+    <h2>How big the memory gets</h2>
+    <p>Size of the dict saved as JSON (<code>len(json.dumps(memory))</code>), after these turns of that conversation:</p>
+    <div class="scroll narrow"><table>
+      <thead><tr><th scope="col">After turn</th><th scope="col">Bytes</th></tr></thead>
+      <tbody>{growth.map((g) => <tr><td class="mono">{g.t}</td><td class="mono">{g.b}</td></tr>)}</tbody>
+    </table></div>
+    <p>The jump at turn 4 is the first long question. After that it grew by 560 to 980 bytes a turn, averaged over each stretch of about 25 turns. At the end, three keys made up most of it:</p>
+    <div class="scroll narrow"><table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Bytes</th><th scope="col">Holds</th></tr></thead>
+      <tbody>{keys.map((k) => <tr><td>{k.k ? <code class="nw">{k.k}</code> : 'others'}</td><td class="mono">{k.b}</td><td>{k.n}</td></tr>)}</tbody>
+    </table></div>
+    <p><code>memory["turns"]</code> keeps every line and every reply, and nothing in the runtime trims it. Some lists inside <code>memory["user"]</code> are trimmed: plans and tastes keep the last 6 (<a href={`${SRC}/bot/memory/__init__.py#L338`} target="_blank" rel="noopener"><code>bot/memory/__init__.py</code></a>, lines 338 and 496). We did not run a conversation longer than 107 turns.</p>
+
+    <h2>Does a long conversation slow it down?</h2>
+    <p>Yes, in our two runs. Median time per turn, timed with <code>time.perf_counter()</code> around <code>turn()</code>:</p>
+    <div class="scroll narrow"><table>
+      <thead><tr><th scope="col">Questions</th><th scope="col">Run 1</th><th scope="col">Run 2</th></tr></thead>
+      <tbody>
+        <tr><td>First 20 (turns 4 to 23)</td><td class="mono">0.81 s</td><td class="mono">0.94 s</td></tr>
+        <tr><td>Last 20 (turns 84 to 103)</td><td class="mono">1.51 s</td><td class="mono">1.68 s</td></tr>
+        <tr><td>All 107 turns, total</td><td class="mono">178 s</td><td class="mono">193 s</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last 20 are different questions from the first 20, so as a check we asked those same last 20 again, each with a new empty dict: the median was 0.73 s (one run). The three slowest turns in the long conversation:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Turn</th><th scope="col">Question starts</th><th scope="col">In the long chat, s (runs 1 / 2)</th><th scope="col">New dict, s</th></tr></thead>
+      <tbody>{slow.map((s) => <tr><td class="mono">{s.n}</td><td>{s.q}</td><td class="mono">{s.a}</td><td class="mono">{s.f}</td></tr>)}</tbody>
+    </table></div>
+    <p>Two of the three were five to seven times faster with an empty dict. The manager question was slow either way. If you run PyBot as a service, start a new dict now and then, or cut old turns yourself. We have not tested whether cutting <code>memory["turns"]</code> breaks anything.</p>
+
+    <h2>What /reset does, and when it does nothing</h2>
+    <p>In the chat, <code>/reset</code> replaces the dict with a new empty one (<a href={`${SRC}/pybot.py#L140`} target="_blank" rel="noopener"><code>pybot.py</code>, line 140</a>) and wipes the screen. Our capture shows the chat after "hi, i'm Sam" and <code>/reset</code>:</p>
+    <figure><Image src={resetShot} {widths} {sizes} alt="Terminal: the PyBot opening banner after /reset, then what's my name gets I don't know it yet, you haven't said. Arrow points to the reply" /></figure>
+    <p>That only happens in the interactive chat. When input is piped in, <code>pybot.py</code> sends every line to the bot, so <code>/reset</code> is just a message and the name stays. With <code>-p</code>, every run starts with an empty dict, so nothing carries over:</p>
+    <figure><Image src={pipeShot} {widths} {sizes} alt="Terminal: printf pipes hi i'm Sam, /reset and what's my name into python3 -m pybot. PyBot answers Thanks for telling me, I'm here if you want to dig into any of that, then You're Sam. Two separate -p runs answer Nice to meet you, Sam and I don't know it yet, you haven't said. Arrows point to the three replies" /></figure>
+    <p><code>/exit</code>, <code>/quit</code> and <code>/bye</code> end the chat, and the memory goes with the process.</p>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>Windows, Linux, and Python versions other than 3.12.5.</li>
+      <li>The browser demo on Hugging Face. We did not repeat these tests there.</li>
+      <li>Conversations longer than 107 turns, and trimming <code>memory["turns"]</code>.</li>
+      <li>Birthdays, ages of children, surnames and other people's names. The store has code for them (<code>bot/memory/</code> has 117 Python files), but we only tested names, place, job, a pet, number of children and a favourite colour.</li>
+      <li>Timings beyond two runs on one Mac. Treat them as rough.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. The memory dumps and timings come from our own scripts calling <code>bot.runtime.turn()</code>; they are not part of PyBot.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  .qa b { margin-right: 6px; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 832px; margin: 20px 0; }
+  .scroll.narrow { max-width: 560px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  .said { display: block; }
+  .nw { white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; font: 400 12px/1.6 var(--mono); color: var(--accent-ink); background: var(--raised); white-space: nowrap; }
+  b { font-weight: 500; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .narrow table { min-width: 0; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>
