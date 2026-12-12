@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import rowShot from '../../assets/smoltalkbench/row.png';
+import askShot from '../../assets/smoltalkbench/ask.png';
+import lenShot from '../../assets/smoltalkbench/len.png';
+import featured from '../../assets/smoltalkbench/featured.png';
+import data from '../../data/smoltalkbench.json';
+
+const BENCH = 'https://huggingface.co/datasets/HuggingFaceSwarms/SmolTalkBench';
+const SCRIPT = `${BENCH}/blob/main/scripts/create_dataset.py`;
+const SOURCE = 'https://huggingface.co/datasets/HuggingFaceTB/smoltalk';
+const REPO = 'https://github.com/huggingface/pybot';
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'SmolTalkBench explained: 1,000 prompts with one reference answer each; median reference 149 characters, longest 333; win rate given as 26% in the README text and 26.7% on its chart. A terminal shows the first row fetched with curl, with arrows on its instruction and output fields';
+
+const facts = [
+  { k: 'Rows', v: '1,000' },
+  { k: 'Config and split', v: 'gold, test' },
+  { k: 'Columns', v: '10' },
+  { k: 'Download (Parquet)', v: '176,482 bytes' },
+  { k: 'Licence', v: 'Apache 2.0' },
+  { k: 'Last changed', v: '12 November 2026' },
+];
+const lengths = [
+  { k: 'Prompt', med: '82 chars, 15 words', range: '15 to 154 chars' },
+  { k: 'Reference answer', med: '149 chars, 24 words', range: '29 to 333 chars' },
+];
+const fetchAll = `for o in 0 100 200 300 400 500 600 700 800 900; do
+  curl -s -o "rows$o.json" "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceSwarms/SmolTalkBench&config=gold&split=test&offset=$o&length=100"
+done
+python3 -c "
+import json
+rows = [x['row'] for o in range(0, 1000, 100) for x in json.load(open(f'rows{o}.json'))['rows']]
+json.dump(rows, open('smoltalkbench.json', 'w'))
+print(len(rows))"`;
+const runAll = `import json
+from bot.runtime import reply
+
+rows = json.load(open("smoltalkbench.json"))
+out = [{"id": r["id"], "reply": reply(r["instruction"], {})} for r in rows]
+json.dump(out, open("pybot_replies.json", "w"), indent=1)`;
+---
+<Base
+  title="SmolTalkBench explained: the 1,000 prompts behind PyBot's score | pybot.net"
+  description="What is in SmolTalkBench, where its prompts and reference answers come from, how the LLM judge and the length rule score a reply, and what PyBot's replies to all 1,000 prompts look like next to them."
+  image="/og/smoltalkbench.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/100-questions/">100 questions</a></div></header>
+  <main class="wrap">
+    <p class="meta">Read and tested 12 December 2026 · dataset revision e4bc258 · bot commit 24cbc04 · Python 3.12.5 · macOS</p>
+    <h1>SmolTalkBench explained</h1>
+    <p class="lede">PyBot's headline number is a win rate on <a href={BENCH} target="_blank" rel="noopener">SmolTalkBench</a>. We downloaded all 1,000 rows today, read the script that built them and the scoring notes on the dataset card, and ran PyBot on every prompt. This page is what we found.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>What it is</h2>
+    <p>SmolTalkBench is a Hugging Face dataset of short, single-turn chat prompts, each with one reference answer. The card says it was built to measure PyBot. A model answers each prompt once, and an LLM judge decides whether that answer is better than the reference.</p>
+    <div class="scroll narrow"><table>
+      <tbody>{facts.map((f) => <tr><th scope="row">{f.k}</th><td>{f.v}</td></tr>)}</tbody>
+    </table></div>
+
+    <h2>One row</h2>
+    <p>This is the first row, fetched with <code>curl</code> from Hugging Face's dataset viewer API. The model sees only <code>instruction</code>. The judge compares its reply with <code>output</code>.</p>
+    <figure><Image src={rowShot} {widths} {sizes} alt="Terminal: curl fetches row 0 of SmolTalkBench and Python prints its ten fields: id train-0000; instruction I'm looking for a beach resort for my next vacation. Can you recommend some popular ones?; output Some popular beach resorts include Maui in Hawaii, the Maldives, and the Bahamas...; generator meta-llama/Meta-Llama-3.1-70B-Instruct; dataset HuggingFaceTB/smoltalk/everyday-conversations; topic Travel/Vacation destinations/Beach resorts; category Travel; group everyday; source_split train; source_index 0. Arrows point to instruction and output" /></figure>
+    <p>All 1,000 rows have the same <code>generator</code> and <code>dataset</code>. <code>topic</code> is different in every row: 1,000 topics in all.</p>
+
+    <h2>Where the prompts come from</h2>
+    <p>From the card and <a href={SCRIPT} target="_blank" rel="noopener"><code>scripts/create_dataset.py</code></a> (200 lines):</p>
+    <ol>
+      <li>The source is the <code>everyday-conversations</code> part of <a href={SOURCE} target="_blank" rel="noopener">smoltalk</a>, at revision <code>5feaf2fd3ffc</code>. Llama 3.1 70B Instruct wrote each of those conversations, both sides.</li>
+      <li>Every conversation starts with a greeting and "Hello! How can I help you today?". That pair is dropped. The second user message becomes <code>instruction</code>, and the assistant's reply to it becomes <code>output</code>.</li>
+      <li>Duplicate prompts are removed, ignoring case and spaces. The card says 2,198 rows are left.</li>
+      <li>1,000 are drawn with random seed 0, in proportion to each parent topic (the topic without its last part). The 1,000 rows cover 237 parent topics. 956 come from smoltalk's train split and 44 from its test split.</li>
+    </ol>
+    <p>So the reference answers are not written by people. They are one model's replies inside a made-up conversation.</p>
+
+    <h2>What the prompts are about</h2>
+    <p>The script sorts rows into two groups. 834 are <b>everyday</b> requests with a three-part topic, like the beach resort row. 166 are <b>school</b> questions with a two-part, lowercase topic, such as <code>numbers/roman numerals</code>.</p>
+    <p>The everyday rows fall into 20 categories:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Category</th><th scope="col">Rows</th><th scope="col">First prompt in that category</th></tr></thead>
+      <tbody>{data.everyday.map((c) => <tr><td>{c.c}</td><td class="mono">{c.n}</td><td>{c.ex}</td></tr>)}</tbody>
+    </table></div>
+    <p>The 166 school rows are spread over 43 small categories, from <code>adaptation</code> to <code>water cycle</code>, with 2 to 4 rows each. 60 of them start with "I'm learning".</p>
+    <p>The prompts are written as a person talking about themselves. 939 of the 1,000 start with "I", as in "I'm…" or "I have…", and 867 end with a question mark.</p>
+
+    <h2>How long prompts and answers are</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col"></th><th scope="col">Median</th><th scope="col">Range</th></tr></thead>
+      <tbody>{lengths.map((l) => <tr><th scope="row">{l.k}</th><td>{l.med}</td><td>{l.range}</td></tr>)}</tbody>
+    </table></div>
+    <p>The references are short. None is over 333 characters, and 103 are under 100. The shortest, for "What is the Roman numeral for the number 5?", is "The Roman numeral for 5 is V." The longest compares Amazon Alexa and Google Assistant in two sentences.</p>
+
+    <h2>How a reply is scored</h2>
+    <p>The card describes the scoring. We did not run it ourselves.</p>
+    <ul>
+      <li>The model answers each <code>instruction</code> once, as a single user turn. No earlier messages.</li>
+      <li>The judge is <code>deepseek-ai/DeepSeek-V4.1-Flash</code>, using AlpacaEval 2.0's weighted annotator prompt. It sees the reply and the reference. Which one comes first is fixed per prompt.</li>
+      <li>A prompt's score is the judge's probability that the reply is better, read from its top 5 log-probabilities. So a prompt can score 0.4, not just 0 or 1.</li>
+      <li>The win rate is the mean score over the 1,000 prompts, with WildBench's length rule: a reply more than 500 characters longer than its reference counts as a tie at most.</li>
+    </ul>
+    <p>Because the longest reference is 333 characters, any reply over 833 characters is capped at a tie, whatever the prompt. A reply of 529 characters or less is never capped, since the shortest reference is 29.</p>
+
+    <h2>PyBot's replies to all 1,000 prompts</h2>
+    <p>We asked PyBot every prompt, each with a new, empty memory, as the scoring rule says. Then we compared the reply lengths with the references:</p>
+    <figure><Image src={lenShot} {widths} {sizes} alt="Terminal: python3 stb_len.py prints prompts answered 1000; reference median 149.0 chars, longest 333; PyBot reply median 269.0 chars, longest 852; PyBot longer than ref 812; over ref + 500 chars 25; same text as ref 0. Arrows point to the PyBot median and to the 25" /></figure>
+    <p>PyBot's median reply is 269 characters, against 149 for the references. 812 of its 1,000 replies are longer than the reference. But only 25 are more than 500 characters longer, so the length rule can cap at most 25 prompts. The two longest replies, 852 characters each, are the same party-planning text. PyBot gave it to a question about saving money on a commute and to one about time management at work. None of PyBot's replies is the reference word for word.</p>
+    <p>Length is not quality. The prompt with the shortest reference shows it. Asked for the Roman numeral for 5, PyBot talks about Roman Britain. Asked "What is matter?", it declines:</p>
+    <figure><Image src={askShot} {widths} {sizes} alt="Terminal: python3 -m pybot -p What is the Roman numeral for the number 5? answers The Romans held most of Britain for nearly 400 years and brought towns, straight roads... ; python3 -m pybot -p What is matter? answers That's beyond what I know well, sorry. Arrows point to both replies" /></figure>
+    <p>We did not grade the 1,000 replies, and we did not run the judge, so this page gives no score of its own. For a reading of 100 of these replies, see <a href="/100-questions/">PyBot on 100 SmolTalkBench prompts, by category</a>.</p>
+
+    <h2>Does PyBot contain the test?</h2>
+    <p>The agents tuned PyBot against this benchmark, so we checked whether its code holds the prompts or answers word for word. We searched the 528 <code>.py</code>, <code>.json</code> and <code>.txt</code> files in <code>bot/</code> (40.9 million characters), ignoring case:</p>
+    <ul>
+      <li>1 of the 1,000 prompts appears verbatim: "What is the capital of Australia?"</li>
+      <li>0 of the 1,000 reference answers appear verbatim.</li>
+    </ul>
+    <p>This only rules out copied text. Rules written for the same topics and wording would not show up in this search. The 550k lines of tests the README mentions are not in the repo: <code>tests/</code> has one file.</p>
+
+    <h2>26% or 26.7%?</h2>
+    <p>Both numbers are official. The <a href={REPO} target="_blank" rel="noopener">README</a> and the dataset card say the win rate "climbed from 0% to 26%". The chart under them labels the final point "PYBOT 26.7%", next to SmolLM-360M-Instruct at 26.6%. Our home page uses the chart's 26.7%. The text also differs on the count of versions: the README says the agents "wrote and evaluated over 5,000 versions", the card says "more than 6,000 commits".</p>
+    <p>The card adds a warning that matters for every comparison with SmolLM: SmolLM and SmolLM2 Instruct models were trained on the source conversations, so their scores here are inflated. We could not check either figure without the judge.</p>
+
+    <h2>Get the data yourself</h2>
+    <p>No packages needed. This shell loop fetches all 1,000 rows from the dataset viewer API, 100 at a time, and joins them into one file. We ran it in zsh and got 1,000 rows, the same as a copy we downloaded on 7 December:</p>
+    <pre>{fetchAll}</pre>
+    <p>We first tried the same download with Python's <code>urllib</code>. With the python.org build of Python 3.12 on our Mac it failed with <code>CERTIFICATE_VERIFY_FAILED</code>. That installer puts an <code>Install Certificates.command</code> file in <code>/Applications/Python 3.12/</code>; we did not run it, and used <code>curl</code> instead.</p>
+    <p>Then, from inside the PyBot folder, this asks PyBot every prompt the way the benchmark does:</p>
+    <pre>{runAll}</pre>
+    <p>Our run, which also timed each reply, took 16 minutes 10 seconds for all 1,000 prompts on the same Mac while we did other work on it: median 0.53 s per prompt, slowest 10.4 s. The card also gives a <code>load_dataset</code> line for the <code>datasets</code> library. We did not test that one.</p>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>The score itself. We did not run the DeepSeek judge, so we cannot confirm 26% or 26.7%.</li>
+      <li>Rebuilding the dataset with <code>create_dataset.py</code>. We read it, but did not run it, so the 2,198 figure is the card's.</li>
+      <li>The SmolLM baselines on this benchmark. Our <a href="/pybot-vs-smollm/">PyBot vs SmolLM page</a> compares 20 questions by hand.</li>
+      <li>Windows, Linux, and Python versions other than 3.12.5.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face or the PyBot authors.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. Counts on this page come from our own scripts over the 1,000 rows fetched on 12 December 2026; the scoring description is quoted from the dataset card.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul, main ol { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 832px; margin: 20px 0; }
+  .scroll.narrow { max-width: 560px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  tbody th { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  tbody tr:first-child th, tbody tr:first-child td { border-top: 0; }
+  thead + tbody tr:first-child th, thead + tbody tr:first-child td { border-top: 1px solid var(--line); }
+  .mono { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  b { font-weight: 500; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .narrow table { min-width: 0; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>

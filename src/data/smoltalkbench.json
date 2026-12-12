@@ -1,0 +1,104 @@
+{
+ "everyday": [
+  {
+   "c": "Shopping",
+   "n": 49,
+   "ex": "I'm going to the mall to do some window shopping. What's the point of window shopping if I'm not going to buy anything?"
+  },
+  {
+   "c": "Cooking",
+   "n": 49,
+   "ex": "I'm looking for a new cooking technique to try. What's braising?"
+  },
+  {
+   "c": "Family",
+   "n": 48,
+   "ex": "I'm looking for pet-friendly activities to do with my family. We have a dog."
+  },
+  {
+   "c": "Education",
+   "n": 48,
+   "ex": "I'm having trouble studying for my exams and I was wondering if you had any suggestions."
+  },
+  {
+   "c": "Entertainment",
+   "n": 46,
+   "ex": "I'm looking for some new music to listen to. What's a good movie soundtrack?"
+  },
+  {
+   "c": "Home",
+   "n": 46,
+   "ex": "I'm redecorating my living room and I'm looking for some inspiration. Do you have any home styling techniques you can suggest?"
+  },
+  {
+   "c": "Fitness",
+   "n": 45,
+   "ex": "I'm trying to balance my team sports with individual fitness. Do you have any tips?"
+  },
+  {
+   "c": "Fashion",
+   "n": 45,
+   "ex": "I'm looking for comfortable clothes. Do you know any good brands?"
+  },
+  {
+   "c": "Health",
+   "n": 44,
+   "ex": "I'm looking for ways to keep my home clean and germ-free. What's the best way to sanitize my kitchen counters?"
+  },
+  {
+   "c": "Pets",
+   "n": 43,
+   "ex": "I have a cat and I'm worried she's not getting enough exercise. How often should I play with her?"
+  },
+  {
+   "c": "Food",
+   "n": 42,
+   "ex": "I'm looking for a place to eat lunch. What types of restaurants do you recommend?"
+  },
+  {
+   "c": "Sports",
+   "n": 42,
+   "ex": "I'm looking for a new basketball. What are some popular brands?"
+  },
+  {
+   "c": "Sleep",
+   "n": 41,
+   "ex": "I'm having trouble waking up early in the morning. Do you have any tips?"
+  },
+  {
+   "c": "Technology",
+   "n": 40,
+   "ex": "I'm having trouble with my social media app. It keeps crashing. Do I need to update it?"
+  },
+  {
+   "c": "Transportation",
+   "n": 40,
+   "ex": "I'm going to be in New York for a week and I need a car. What are my options for car rentals?"
+  },
+  {
+   "c": "Work",
+   "n": 40,
+   "ex": "I'm feeling stressed at work and I'm looking for some ways to relax during my breaks. Do you have any suggestions?"
+  },
+  {
+   "c": "Travel",
+   "n": 39,
+   "ex": "I'm looking for a beach resort for my next vacation. Can you recommend some popular ones?"
+  },
+  {
+   "c": "Weather",
+   "n": 34,
+   "ex": "It's raining outside, what should I wear?"
+  },
+  {
+   "c": "Hobbies",
+   "n": 33,
+   "ex": "I'm looking for a new hobby. Do you have any suggestions?"
+  },
+  {
+   "c": "Music",
+   "n": 20,
+   "ex": "I'm looking for a new music streaming platform. What are some popular options?"
+  }
+ ]
+}
