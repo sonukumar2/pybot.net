@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import pypi from '../../assets/which-pybot/pypi.png';
+import robot from '../../assets/which-pybot/robot.png';
+import clash from '../../assets/which-pybot/clash.png';
+import uninstall from '../../assets/which-pybot/uninstall.png';
+import shadow from '../../assets/which-pybot/shadow.png';
+import featured from '../../assets/which-pybot/featured.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'Which PyBot? Three projects, one name. PyPI pybot, an IRC bot, has 0 files. Robot Framework 3.0.4 has a pybot command. pip gave 0 warnings when it replaced ours. 1,811 GitHub repos have pybot in the name. A terminal shows pybot --version working, then failing with an ImportError after pip install robotframework==3.0.4.';
+
+const three = [
+  { n: 'PyBot by Hugging Face', what: 'A chatbot written in plain Python. The subject of this site.', get: 'From a git clone, with pip install .', cmd: 'pybot, python -m pybot' },
+  { n: 'PyBot 0.1 on PyPI', what: 'Described there as "Python IRC Bot". Links to TommehM/pybot on GitHub.', get: 'Nothing: the project lists 0 files', cmd: 'none' },
+  { n: 'pybot in Robot Framework', what: 'A command of the Robot Framework test tool. It runs the same function as robot.', get: 'pip install robotframework==3.0.4', cmd: 'pybot, robot, rebot' },
+];
+const repos = [
+  { r: 'huggingface/pybot', s: '1,334', d: 'The chatbot this site covers' },
+  { r: 'spillai/pybot', s: '63', d: 'Research tools for autonomous systems' },
+  { r: 'magsol/pybot', s: '58', d: 'Framework for Twitter bots' },
+  { r: 'objectfox/PyBot', s: '28', d: 'Resources for Slack bots' },
+  { r: 'raelga/pybot', s: '17', d: 'Bot framework with plug-ins' },
+  { r: 'shirinyamani/PyBot', s: '11', d: 'Telegram bot template' },
+  { r: 'hlmtre/pybot', s: '10', d: 'IRC bot, last pushed 11 May 2026' },
+  { r: 'TommehM/pybot', s: '0', d: 'Python 2 IRC bot, the one PyPI links to. Pushed 31 March 2013' },
+];
+---
+<Base
+  title="Which PyBot? Three projects share the name, tested | pybot.net"
+  description="PyPI's pybot has no files to install, an old Robot Framework command is also called pybot, and the two can replace each other without a warning. Tested in virtual environments, with the commands to tell which one you have."
+  image="/og/which-pybot.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/how-it-picks-a-reply/">How it picks</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 14 December 2026 · bot commit 24cbc04 · pip 24.2 · Python 3.12.5 · macOS</p>
+    <h1>Which PyBot? Three projects share the name</h1>
+    <p class="lede">This site is about <a href={REPO} target="_blank" rel="noopener">Hugging Face's PyBot</a>, a chatbot made of rules. The same name is taken on PyPI, and an old version of Robot Framework installs a command called <code>pybot</code>. We installed them in throwaway virtual environments to see where they clash.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>The three</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">How you get it</th><th scope="col">Commands</th></tr></thead>
+      <tbody>{three.map((t) => <tr><td>{t.n}</td><td>{t.what}</td><td>{t.get}</td><td class="mono">{t.cmd}</td></tr>)}</tbody>
+    </table></div>
+    <p>If an old tutorial or a CI script runs something like <code>pybot tests/</code>, it means Robot Framework, not the chatbot.</p>
+
+    <h2>PyPI's <code>pybot</code> has no files</h2>
+    <p>PyPI has a page for a project called PyBot, version 0.1, "Python IRC Bot". Its list of files is empty, and pip's index command finds no version to install:</p>
+    <figure><Image src={pypi} {widths} {sizes} alt="Terminal: the PyPI JSON for pybot prints PyBot 0.1 | Python IRC Bot | files: 0. pip index versions pybot prints ERROR: No matching distribution found for pybot. Arrows point to both lines" /></figure>
+    <p>We did not run <code>pip install pybot</code> itself. The PyPI page links to <a href="https://github.com/TommehM/pybot" target="_blank" rel="noopener">TommehM/pybot</a>, described on GitHub as "A Python2.x IRC bot". It was created on 26 March 2013 and last pushed five days later.</p>
+    <p>Hugging Face's PyBot is not on PyPI. You install it from a clone, as its README says:</p>
+    <pre>{`git clone https://github.com/huggingface/pybot
+cd pybot
+pip install .`}</pre>
+    <p>Keep the dot: it tells pip to install the folder you are in. Its <code>pyproject.toml</code> uses the package name <code>pybot</code> too, so pip lists it as <code>pybot 0.1.0</code>. Errors we hit on the way are in <a href="/install/">Install PyBot on a Mac</a>.</p>
+
+    <h2>Robot Framework's <code>pybot</code> command</h2>
+    <p>We installed three versions of Robot Framework, each in its own virtual environment, and listed the commands each one added:</p>
+    <figure><Image src={robot} {widths} {sizes} alt="Terminal: Robot Framework 3.0.4 installs pybot, rebot and robot. 3.1 and 7.5.1 install only rebot and robot. Arrow points to the 3.0.4 line" /></figure>
+    <p>3.0.4 is the last 3.0 release on PyPI, and the next one is 3.1. In 3.0.4 the <code>pybot</code> and <code>robot</code> scripts both call the same function, <code>run_cli</code>. So for Robot Framework, <code>robot</code> is the command to use today. We did not check the versions between 3.1 and 7.5.1, or anything before 3.0.4.</p>
+    <p>On Python 3.12, Robot Framework 3.0.4 does not start at all. Its <code>pybot</code> command stopped with <code>ImportError: cannot import name 'Mapping' from 'collections'</code>. We had no older Python on this Mac to run it on.</p>
+
+    <h2>In one environment, the last install wins</h2>
+    <p>Both packages want to put a file at <code>bin/pybot</code>. We installed Hugging Face's PyBot, then Robot Framework 3.0.4, in the same virtual environment:</p>
+    <figure><Image src={clash} {widths} {sizes} alt="Terminal in a virtual environment: pybot --version prints pybot 0.1.0 (bot at commit 24cbc0439e07). After pip install -q robotframework==3.0.4, pybot --version ends in ImportError: cannot import name Mapping from collections. The pybot script now contains from robot import run_cli. python -m pybot --version still prints pybot 0.1.0. Arrows point to the error, the robot import and the working version line" /></figure>
+    <ul>
+      <li>pip replaced our <code>pybot</code> script with Robot Framework's. Without <code>-q</code>, its whole output was four lines: collecting, using a cached wheel, installing, and "Successfully installed robotframework-3.0.4". No warning.</li>
+      <li><code>pip check</code> said "No broken requirements found."</li>
+      <li><code>python -m pybot</code> still worked, because it imports the chatbot's <code>pybot.py</code> module and never touches the script.</li>
+      <li>The other order did the same thing in reverse. With Robot Framework installed first, installing PyBot replaced the script with ours, again with no warning.</li>
+    </ul>
+
+    <h2>Uninstalling Robot Framework deletes PyBot's command</h2>
+    <p>Each package keeps a list of the files it installed, in a <code>RECORD</code> file. Both lists include <code>bin/pybot</code>. When we removed Robot Framework, pip deleted that file, though PyBot was still installed:</p>
+    <figure><Image src={uninstall} {widths} {sizes} alt="Terminal: after pip uninstall -y -q robotframework, pybot --version prints zsh: command not found: pybot. pip show pybot still lists Name: pybot, Version: 0.1.0. After pip install -q ../pybot, pybot --version works again. Arrows point to command not found, the pip show line and the working version line" /></figure>
+    <p>Installing PyBot again from the clone brought the command back. pip uninstalled and reinstalled <code>pybot 0.1.0</code>; we did not need <code>--force-reinstall</code>. The simplest fix is not to share: keep Robot Framework and PyBot in separate virtual environments.</p>
+
+    <h2>A file called <code>bot.py</code> breaks <code>python -m pybot</code></h2>
+    <p>PyBot installs two top-level names: <code>pybot</code>, the front end, and <code>bot</code>, the package that holds the bot's 528 Python files. <code>bot</code> is a common name for a file of your own. We put a one-line <code>bot.py</code> in an empty folder and ran PyBot from there:</p>
+    <figure><Image src={shadow} {widths} {sizes} alt="Terminal: cat bot.py shows print this is my own bot.py. python -m pybot -p hi prints this is my own bot.py. pybot -p hi from the same folder replies Hi there — what do you need? Arrows point to both outputs" /></figure>
+    <p><code>python -m</code> looks in the current folder first, so it ran our file. PyBot then stopped with <code>ImportError: cannot import name 'runtime' from 'bot'</code>. The <code>pybot</code> command, run from the same folder, answered normally. A script of your own that imports PyBot from a folder with a <code>bot.py</code> in it would probably fail the same way. We did not test that.</p>
+
+    <h2>How to tell which one you have</h2>
+    <pre>{`pip show pybot | grep Summary
+sed -n 3,6p "$(which pybot)"
+pybot --version`}</pre>
+    <ul>
+      <li><b>Hugging Face's PyBot:</b> the summary starts "PyBot: a chatbot written in plain Python by a swarm of agents", the script contains <code>from pybot import main</code>, and <code>--version</code> prints <code>pybot 0.1.0 (bot at commit 24cbc0439e07)</code>.</li>
+      <li><b>Robot Framework:</b> the script contains <code>from robot import run_cli</code>. <code>pip show pybot</code> says nothing about it, because the command belongs to the <code>robotframework</code> package.</li>
+      <li>If <code>pip show pybot</code> finds a package but the command is missing, see the uninstall section above.</li>
+    </ul>
+
+    <h2>Other repos named pybot</h2>
+    <p>A GitHub search for repositories with "pybot" in the name returned 1,811 results. That count includes longer names such as pybotters. Of the first 300 results, sorted by stars, 144 were named exactly pybot. Some of them:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Repository</th><th scope="col">Stars</th><th scope="col">Description, shortened</th></tr></thead>
+      <tbody>{repos.map((r) => <tr><td class="mono">{r.r}</td><td>{r.s}</td><td>{r.d}</td></tr>)}</tbody>
+    </table></div>
+    <p>Stars and dates as the GitHub API returned them on 14 December 2026. We read the descriptions only, not the code. The list also includes a DDoS botnet, which we left out of the table.</p>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>Windows and Linux, and any Python other than 3.12.5. Robot Framework 3.0.4 never ran.</li>
+      <li><code>pip install pybot</code> itself, editable installs (<code>pip install -e .</code>), pipx and conda.</li>
+      <li>Installing PyBot from a git URL instead of a local clone.</li>
+      <li>Robot Framework pre-releases and the versions between 3.1 and 7.5.1.</li>
+      <li>The code of the PyPI project and of the other GitHub repos.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face, the PyBot authors, Robot Framework or the other projects named here.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. The virtual environments and <code>bot.py</code> were made for this test.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 832px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; font: 400 12px/1.6 var(--mono); color: var(--accent-ink); background: var(--raised); white-space: nowrap; }
+  b { font-weight: 500; }
+  i { font-style: italic; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 600px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>
