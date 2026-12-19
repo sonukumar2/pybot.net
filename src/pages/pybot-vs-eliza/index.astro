@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import data from '../../data/eliza.json';
+import elizaShot from '../../assets/eliza/eliza.png';
+import pyFacts from '../../assets/eliza/pybot-facts.png';
+import elizaHome from '../../assets/eliza/eliza-home.png';
+import pyHome from '../../assets/eliza/pybot-home.png';
+import featured from '../../assets/eliza/featured.png';
+
+const REPO = 'https://github.com/huggingface/pybot';
+const NPM = 'https://www.npmjs.com/package/elizabot';
+const sizes = '(max-width: 900px) 100vw, 832px';
+const widths = [680, 1100, 1664];
+const featuredAlt = 'PyBot vs ELIZA, the same 14 lines typed into both: PyBot answered 3 of 3 fact questions and ELIZA 0; median reply 0.37 s for PyBot and 0.11 ms for ELIZA; 40.9 MB of code in PyBot bot/ against 27 KB in elizabot. A terminal shows ELIZA answering how long should I boil an egg with You say how long should you boil an egg, and what is 12 times 12 with Why do you ask';
+
+const short = (s: string, n = 230) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + ' […]' : s);
+const size = [
+  { k: 'Files', p: '528 Python files in bot/', e: '2 JavaScript files' },
+  { k: 'Lines', p: '636,549', e: '1,006' },
+  { k: 'Bytes', p: '40,920,435 (40.9 MB)', e: '26,832 (27 KB)' },
+  { k: 'Rules', p: 'not counted', e: '42 keywords, 71 patterns, 279 reply lines' },
+  { k: 'Start, one line in, one reply out', p: '3.05 s', e: '0.03 s' },
+  { k: 'All 14 lines, start to finish', p: '11.6 s', e: '0.03 s' },
+  { k: 'Median time per reply', p: '0.37 s', e: '0.11 ms' },
+  { k: 'Slowest reply', p: '3.15 s (12 times 12)', e: '0.65 ms (hello)' },
+  { k: 'Median reply length', p: '73.5 characters', e: '34.5 characters' },
+  { k: 'Longest reply', p: '661 characters', e: '66 characters' },
+  { k: 'Kept after 14 lines', p: 'an 18,543-byte dict', e: 'one sentence' },
+];
+---
+<Base
+  title="PyBot vs ELIZA: the same conversation typed into both | pybot.net"
+  description="We typed the same 14 lines into PyBot and into ELIZA (the elizabot npm port). Every reply from both, which questions each answered, how fast each was and how big each program is."
+  image="/og/pybot-vs-eliza.jpg"
+  imageAlt={featuredAlt}
+>
+  <header class="nav"><div class="wrap nav-in"><a class="logo" href="/">pybot.net</a><a href="/install/">Install</a><a href="/how-it-picks-a-reply/">How it picks</a></div></header>
+  <main class="wrap">
+    <p class="meta">Tested 19 December 2026 · bot commit 24cbc04 · elizabot 0.0.3 · Python 3.12.5 · Node 22.23.5 · macOS</p>
+    <h1>PyBot vs ELIZA: the same conversation in both</h1>
+    <p class="lede">PyBot's README opens with ELIZA: a program from sixty years ago that matched patterns in what you typed and answered from templates. Both are rule-based and neither uses a model. We typed the same 14 lines into each and kept every reply.</p>
+    <figure class="hero"><Image src={featured} widths={[680, 1100, 1664, 2400]} sizes="(max-width: 1100px) 100vw, 992px" loading="eager" fetchpriority="high" alt={featuredAlt} /></figure>
+
+    <h2>Which ELIZA</h2>
+    <p>We did not run the 1966 program. We used <a href={NPM} target="_blank" rel="noopener"><code>elizabot</code> 0.0.3 from npm</a>, a Node.js adaptation of Norbert Landsteiner's 2005 JavaScript ELIZA. Its data file says the entries follow the layout in Joseph Weizenbaum's 1966 paper, and it marks a few opening and closing lines as "additions (not original)". Other ELIZA versions have different rules and will give different replies.</p>
+    <p>The package is a library with no chat command, so we wrote a 15-line loop around it, <code>eliza.js</code> (shown under <a href="#method">How we ran it</a>). PyBot was the clone from <a href={REPO} target="_blank" rel="noopener">GitHub</a>, started with <code>python3 -m pybot</code>.</p>
+
+    <h2>The conversation in ELIZA</h2>
+    <figure><Image src={elizaShot} {widths} {sizes} alt="Terminal: node eliza.js and the 14 lines. ELIZA answers my name is Sam with I am not interested in names, how long should I boil an egg with You say how long should you boil an egg, what is 12 times 12 with Why do you ask, the capital of France with Does that question interest you, and what's my name with I've told you before, I don't care about names. Arrows point to those four replies" /></figure>
+    <p>ELIZA replied to all 14 lines and answered none of the questions. The egg reply shows how it works: it took our words, changed "I" to "you", and put "You say" in front. The package's swap table has nine such pairs ("my" to "your", "me" to "you" and so on).</p>
+
+    <h2>The same lines in PyBot</h2>
+    <p>The table has every reply from one run of all 14 lines, in order. Long PyBot replies are cut at […]; the module is the part of PyBot that wrote the reply (see <a href="/how-it-picks-a-reply/">how PyBot picks a reply</a>).</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You type</th><th scope="col">ELIZA</th><th scope="col">PyBot</th><th scope="col">PyBot module</th></tr></thead>
+      <tbody>{data.convo.map((t) => <tr><td>{t.q}</td><td>{t.e}</td><td>{short(t.p)}</td><td><code class="nw">{t.m}</code></td></tr>)}</tbody>
+    </table></div>
+    <p>PyBot gave the three facts (egg times, 144, Paris) and gave the name back nine lines after hearing it. It did not answer "are you a computer?" with a yes or a no. "I am feeling sad today" got a description of depression lasting two weeks or more, which is more than the line said.</p>
+    <p>Six of those lines typed on their own into the chat:</p>
+    <figure><Image src={pyFacts} {widths} {sizes} alt="Terminal: the PyBot chat. my name is Sam gets Nice to meet you, Sam. How long should I boil an egg gets 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. What is 12 times 12 gets That's 144. The capital of France gets Paris. What's my name gets Your name's Sam. Arrows point to those four answers" /></figure>
+    <p>Two replies here differ from the table, because the lines before them were different. After "hello", the name line got "Hi Sam — good to meet you. What's on your mind?"; without it, "Nice to meet you, Sam. What can I help with?". "Are you a computer?" also got a different reply, and this one does say "I'm a program". The fact answers were the same both times.</p>
+
+    <h2>ELIZA on its own ground</h2>
+    <p>ELIZA was written to play a therapist, so the questions above are not what it was made for. Ten lines closer to that, two of them nonsense, then "bye":</p>
+    <figure><Image src={elizaHome} {widths} {sizes} alt="Terminal: ELIZA answers I need a holiday with What would it mean to you if you got a holiday, my boss hates me with Your boss hates you, and the nonsense word xyzzy with Does that have anything to do with the fact that your boss hates you. Arrows point to the last two" /></figure>
+    <p>Most replies are built from the line just typed. One is not. The package has one rule that saves a sentence for later, on the word "my". When "xyzzy" matched no keyword, ELIZA brought back the saved line about the boss. The second nonsense word, "qwerty", found nothing saved and got a stock line.</p>
+    <p>PyBot on the same ten lines, as one conversation:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You type</th><th scope="col">ELIZA</th><th scope="col">PyBot</th><th scope="col">PyBot module</th></tr></thead>
+      <tbody>{data.home.map((t) => <tr><td>{t.q}</td><td>{t.e}</td><td>{short(t.p)}</td><td><code class="nw">{t.m}</code></td></tr>)}</tbody>
+    </table></div>
+    <p>PyBot gave advice where it had some: holidays, sleep, tiredness. Three replies missed. "I remember my first bike" got advice on whether to lift or do cardio first at the gym. "If I had more money I would be happy" got "Good for you! That's really lovely news." And "qwerty" got a line about calling it a night. ELIZA has no advice to give, but its replies to the bike and money lines at least repeat what was said.</p>
+    <p>Four of the lines typed on their own gave the same bike and xyzzy replies, and different wording for the other two:</p>
+    <figure><Image src={pyHome} {widths} {sizes} alt="Terminal: the PyBot chat. My boss hates me gets What do you need? I'll take it from there. xyzzy gets Got it. Is there anything you'd like a hand with? I remember my first bike gets gym advice about lifting before cardio. If I had more money I would be happy gets Brilliant. Thanks for telling me. Arrows point to the last two replies" /></figure>
+
+    <h2>Does the same line get the same reply?</h2>
+    <p>PyBot: yes, in our test. Two runs of the 14 lines gave the same 14 replies.</p>
+    <p>ELIZA: it depends on a switch. The package picks among a rule's replies at random unless you pass a flag, and its README says the flag is there to reproduce Weizenbaum's example conversation. Our captures and tables use the flag, so they repeat. The opening line and the goodbye are picked at random either way, which is why the two captures above open differently. Without the flag we ran the 14 lines three times. No line got the same reply in all four runs (the fixed run plus the three). Four of them:</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">You type</th><th scope="col">Fixed order</th><th scope="col">Random, run 1</th><th scope="col">Random, run 2</th><th scope="col">Random, run 3</th></tr></thead>
+      <tbody>{[6, 7, 9, 11].map((i) => data.random[i]).map((t) => <tr><td>{t.q}</td>{t.r.map((r) => <td>{r}</td>)}</tr>)}</tbody>
+    </table></div>
+    <p>The last cell, "Suppose I did don't understand you", is what a template does with words it does not parse.</p>
+
+    <h2>Size and speed</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col"></th><th scope="col">PyBot</th><th scope="col">ELIZA (elizabot)</th></tr></thead>
+      <tbody>{size.map((s) => <tr><td>{s.k}</td><td>{s.p}</td><td>{s.e}</td></tr>)}</tbody>
+    </table></div>
+    <p>Start times are the median of five runs of the whole command, with the lines piped in. PyBot's five one-line runs took 2.7 to 6.2 s. Reply times are from one run of the 14 lines, timed inside each program around the call that makes the reply. ELIZA's rule counts come from reading <code>elizadata.js</code>; some of the 279 reply lines are jumps to another keyword. We did not count PyBot's rules, because they are spread through code and not held in one list.</p>
+    <p>ELIZA keeps one thing between lines, the saved "my" sentence (up to 20 of them). PyBot keeps a dict with every turn and what it learned about you: see <a href="/what-it-remembers/">what PyBot remembers</a>.</p>
+
+    <h2>What this shows, and what it does not</h2>
+    <ul>
+      <li>ELIZA turns your sentence into a question. It answered 0 of the 3 fact questions and did not keep the name.</li>
+      <li>PyBot answered all 3, kept the name, and gave advice on sleep, low mood and holidays. It is about 1,500 times bigger in bytes and took 3 seconds to start.</li>
+      <li>When PyBot misses, it can miss by a whole topic (the bike). When ELIZA has no keyword, it says something vague.</li>
+      <li>24 lines is a small test, and we wrote the lines. It says nothing about which is "better" in general. For PyBot on a larger set, see <a href="/100-questions/">100 benchmark questions by category</a>.</li>
+    </ul>
+
+    <h2 id="method">How we ran it</h2>
+    <p>The loop around elizabot, saved as <code>eliza.js</code> in a folder where <code>npm install elizabot@0.0.3</code> had been run:</p>
+    <pre>{`const ElizaBot = require('elizabot');
+const readline = require('readline');
+const bot = new ElizaBot(process.argv[2] !== 'random');
+const tty = process.stdin.isTTY;
+const rl = readline.createInterface({ input: process.stdin,
+  output: tty ? process.stdout : null, prompt: 'you> ' });
+console.log('eliza> ' + bot.getInitial());
+if (tty) rl.prompt();
+rl.on('line', (line) => {
+  console.log('eliza> ' + bot.transform(line));
+  if (bot.quit) return rl.close();
+  if (tty) rl.prompt();
+});`}</pre>
+    <p><code>node eliza.js</code> uses the fixed order; <code>node eliza.js random</code> uses the package's default. For the tables and timings, a second script called <code>bot.transform()</code> on each line, and a Python script called PyBot's <code>bot.runtime.turn()</code> on each line with one memory dict.</p>
+
+    <h2>What we did not test</h2>
+    <ul>
+      <li>The original 1966 ELIZA, or any port other than elizabot 0.0.3. We did not check the package's rules against the paper.</li>
+      <li>Whether the fixed-order flag really reproduces Weizenbaum's example conversation. That is the package's claim.</li>
+      <li>Windows, Linux, and other Python or Node versions.</li>
+      <li>Long conversations in ELIZA, and more than three random runs.</li>
+      <li>Timings beyond one Mac. PyBot's start time varied from 2.7 to 6.2 s across five runs, so treat all of them as rough.</li>
+    </ul>
+  </main>
+  <footer><div class="wrap"><p><b>pybot.net is an independent site made for education.</b> It is not run by, endorsed by or connected to Hugging Face, the PyBot authors or the authors of elizabot.</p><p>Terminal images are captures of live shell sessions in xterm.js. The only edits are the arrows, drawn in an added margin. The timings and tables come from our own scripts; they are not part of PyBot or elizabot.</p></div></footer>
+</Base>
+
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; height: 60px; font-size: 14px; }
+  .nav a { color: var(--ink-2); text-decoration: none; }
+  .nav .logo { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .meta { margin: 48px 0 16px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  h1 { margin: 0; font: 500 44px/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 820px; }
+  h2 { margin: 64px 0 12px; font: 500 26px/1.25 var(--sans); scroll-margin-top: 24px; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 44rem; }
+  main p, main ul { max-width: 44rem; margin: 16px 0; }
+  li { margin: 8px 0; }
+  code { font-size: 0.88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { max-width: 832px; margin: 20px 0; padding: 20px; background: var(--term); color: var(--term-text); border-radius: 12px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+  figure { margin: 20px 0; max-width: 832px; }
+  figure.hero { max-width: none; margin: 32px 0 0; }
+  figure :global(img) { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: var(--card); max-width: 992px; margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); background: var(--raised); white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  b { font-weight: 500; }
+  footer { margin-top: 96px; padding: 24px 0 32px; background: var(--raised); border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { figure { overflow-x: auto; } figure :global(img) { width: 680px; max-width: none; } figure.hero { overflow: visible; } figure.hero :global(img) { width: 100%; } table { min-width: 640px; } .wrap { padding: 0 16px; } h1 { font-size: 34px; } h2 { font-size: 22px; margin-top: 48px; } .nav-in { gap: 16px; } }
+</style>

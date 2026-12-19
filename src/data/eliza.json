@@ -1,0 +1,317 @@
+{
+ "convo": [
+  {
+   "q": "hello",
+   "e": "How do you do. Please state your problem.",
+   "p": "Hi there — what do you need?",
+   "m": "chat",
+   "s": 0.645,
+   "ms": 0.645
+  },
+  {
+   "q": "my name is Sam",
+   "e": "I am not interested in names.",
+   "p": "Hi Sam — good to meet you. What's on your mind?",
+   "m": "chat",
+   "s": 0.214,
+   "ms": 0.269
+  },
+  {
+   "q": "I am feeling sad today",
+   "e": "I am sorry to hear that you are sad.",
+   "p": "Depression is low mood most of the day, most days, for two weeks or more, with the pleasure gone out of things you normally enjoy. At that point see a GP rather than wait it out: talking therapy is the first treatment and it works, and you can refer yourself for NHS talking therapy without going through a GP. Meanwhile daylight soon after waking, a twenty-minute walk and the same wake-up time every day help, and so does one person who knows how it is.",
+   "m": "answers",
+   "s": 0.144,
+   "ms": 0.514
+  },
+  {
+   "q": "my mother never listens to me",
+   "e": "Tell me more about your family.",
+   "p": "Not being noticed by the people near you is its own kind of hard. Where does it bite most - home, work, or with friends?",
+   "m": "greeting",
+   "s": 0.319,
+   "ms": 0.227
+  },
+  {
+   "q": "I had a dream about my old school last night",
+   "e": "What does that dream suggest to you ?",
+   "p": "Dreams like that are usually the brain sorting the day out, and they come on strongest in a week with something on your mind. Writing it down in the morning is the usual trick for one that keeps coming back.",
+   "m": "dreams",
+   "s": 0.206,
+   "ms": 0.015
+  },
+  {
+   "q": "can you help me sleep better?",
+   "e": "Why do you think I help you ?",
+   "p": "Fix the wake-up time first: the same hour every day, including after a bad night, and the rest tends to follow within a fortnight. Then the three that do most of the work - daylight and a walk in the first hour, no caffeine after lunch, and a screen-free half hour before bed - and only get into bed when you are sleepy rather than tired. Waking in the small hours is usually the mind, not a sleep problem: keep the room dark, don't check the clock, and after about twenty minutes get up and sit somewhere dim until you are sleepy, so the bed stops being the place you lie and argue with yourself. Still broken after six weeks of that is worth a word with a GP.",
+   "m": "answers",
+   "s": 0.207,
+   "ms": 0.18
+  },
+  {
+   "q": "how long should I boil an egg?",
+   "e": "You say how long should you boil an egg ?",
+   "p": "Lower eggs into already boiling water: 6 minutes for a runny yolk, 7 for jammy, 9 to 10 for hard boiled. Cool them in cold water for a minute before peeling so the shell comes away cleanly.",
+   "m": "answers",
+   "s": 0.416,
+   "ms": 0.539
+  },
+  {
+   "q": "what is 12 times 12?",
+   "e": "Why do you ask ?",
+   "p": "That's 144.",
+   "m": "answers",
+   "s": 3.154,
+   "ms": 0.05
+  },
+  {
+   "q": "what is the capital of France?",
+   "e": "Does that question interest you ?",
+   "p": "Paris.",
+   "m": "answers",
+   "s": 0.626,
+   "ms": 0.046
+  },
+  {
+   "q": "are you a computer?",
+   "e": "Do computers worry you ?",
+   "p": "No home and no history of my own; I start fresh with each conversation. What were you curious about?",
+   "m": "greeting",
+   "s": 0.257,
+   "ms": 0.005
+  },
+  {
+   "q": "what's my name?",
+   "e": "I've told you before, I don't care about names -- please continue.",
+   "p": "Your name's Sam.",
+   "m": "memory_store",
+   "s": 1.968,
+   "ms": 0.005
+  },
+  {
+   "q": "I think you don't understand me",
+   "e": "You like to think I don't understand you -- don't you ?",
+   "p": "Not in the way you mean. I know a lot about ordinary things and I can reason my way through a plan, but there's nobody home; ask me something and see what you get.",
+   "m": "greeting",
+   "s": 0.656,
+   "ms": 0.216
+  },
+  {
+   "q": "sorry",
+   "e": "Please don't apologise.",
+   "p": "No need to apologise - no harm done.",
+   "m": "greeting",
+   "s": 1.266,
+   "ms": 0.009
+  },
+  {
+   "q": "bye",
+   "e": "Goodbye.  This was really a nice talk.",
+   "p": "Take care. Come back any time.",
+   "m": "chat",
+   "s": 0.074,
+   "ms": 0.014
+  }
+ ],
+ "home": [
+  {
+   "q": "I need a holiday",
+   "e": "What would it mean to you if you got a holiday ?",
+   "p": "Two things decide it: how long you have, and whether you want sun or a city. With a week and a wish for sun, the Canaries, Greece or southern Spain; with a long weekend, Lisbon, Porto, Prague or Edinburgh; with children, a short flight to Menorca or the Algarve. Tell me the month and I will be more use than that.",
+   "m": "answers",
+   "s": 1.827,
+   "ms": 0.717
+  },
+  {
+   "q": "my boss hates me",
+   "e": "Your boss hates you ?",
+   "p": "Your boss hates you - how far does the plan have to go round it?",
+   "m": "the_detail_the_thread_adds",
+   "s": 1.325,
+   "ms": 0.494
+  },
+  {
+   "q": "I can't sleep",
+   "e": "How do you know that you can't sleep ?",
+   "p": "The things that work: same wake-up time every day, no caffeine after early afternoon, not much alcohol in the evening (it wakes you in the second half of the night), a cool dark room, and getting out of bed if you're awake for more than 20 minutes. Screens off half an hour before bed and a short walk most days help more than any app. If you're worn out all day too, or it has gone on for weeks, ask a GP: they can check your bloods, and broken sleep plus no energy is worth ruling out.",
+   "m": "answers",
+   "s": 0.224,
+   "ms": 0.542
+  },
+  {
+   "q": "everyone is against me",
+   "e": "Really, everyone ?",
+   "p": "Got it — everyone is against you.",
+   "m": "greeting",
+   "s": 0.192,
+   "ms": 0.076
+  },
+  {
+   "q": "xyzzy",
+   "e": "Does that have anything to do with the fact that your boss hates you ?",
+   "p": "Got it. Is there anything you'd like a hand with?",
+   "m": "greeting",
+   "s": 0.7,
+   "ms": 0.101
+  },
+  {
+   "q": "you are not listening",
+   "e": "What makes you think I am not listening ?",
+   "p": "That's on me. Say the bit that was off and I'll try it again.",
+   "m": "chat",
+   "s": 0.294,
+   "ms": 0.141
+  },
+  {
+   "q": "because I am tired",
+   "e": "Is it because you are tired that you came to me ?",
+   "p": "Most constant tiredness is dull rather than medical: too little sleep, a late screen, alcohol, caffeine after lunch, or no daylight. Give it two weeks of the basics before you assume anything else - the same bedtime and getting-up time every day, twenty minutes outside in the morning, no caffeine after two, and no phone in the bedroom. If it is still there after that, see a GP for a blood test: low iron, an underactive thyroid and low vitamin D are the usual finds, and iron is common and easy to treat, especially for anyone with heavy periods.",
+   "m": "answers",
+   "s": 0.312,
+   "ms": 0.214
+  },
+  {
+   "q": "I remember my first bike",
+   "e": "Do you often think of your first bike ?",
+   "p": "Do the one that is the point of the session first, because the second one gets the tired version of you: if you are there to get stronger, lift first and finish with ten minutes of cardio; if you are training for a run or a ride, do that first. Ten easy minutes on the bike before you lift is a warm-up, not cardio. The best order is the one you will keep doing twice a week.",
+   "m": "answers",
+   "s": 0.19,
+   "ms": 0.034
+  },
+  {
+   "q": "if I had more money I would be happy",
+   "e": "Do you think it's likely that you had more money you would be happy ?",
+   "p": "Good for you! That's really lovely news.",
+   "m": "greeting",
+   "s": 0.984,
+   "ms": 0.035
+  },
+  {
+   "q": "qwerty",
+   "e": "I'm not sure I understand you fully.",
+   "p": "Call it early tonight if you can. Whatever is left can keep until tomorrow - it is not going anywhere.",
+   "m": "memory_store",
+   "s": 0.955,
+   "ms": 0.113
+  }
+ ],
+ "random": [
+  {
+   "q": "hello",
+   "r": [
+    "How do you do. Please state your problem.",
+    "How do you do. Please state your problem.",
+    "How do you do. Please state your problem.",
+    "Hi. What seems to be your problem ?"
+   ]
+  },
+  {
+   "q": "my name is Sam",
+   "r": [
+    "I am not interested in names.",
+    "I am not interested in names.",
+    "I've told you before, I don't care about names -- please continue.",
+    "I am not interested in names."
+   ]
+  },
+  {
+   "q": "I am feeling sad today",
+   "r": [
+    "I am sorry to hear that you are sad.",
+    "I am sorry to hear that you are sad.",
+    "Do you think coming here will help you not to be sad ?",
+    "I am sorry to hear that you are sad."
+   ]
+  },
+  {
+   "q": "my mother never listens to me",
+   "r": [
+    "Tell me more about your family.",
+    "Who else in your family never listens to you ?",
+    "Tell me more about your family.",
+    "Who else in your family never listens to you ?"
+   ]
+  },
+  {
+   "q": "I had a dream about my old school last night",
+   "r": [
+    "What does that dream suggest to you ?",
+    "Do you believe that dreams have something to do with your problem ?",
+    "What does that dream suggest to you ?",
+    "Do you believe that dreams have something to do with your problem ?"
+   ]
+  },
+  {
+   "q": "can you help me sleep better?",
+   "r": [
+    "Why do you think I help you ?",
+    "Why do you think I help you ?",
+    "Why do you think I help you ?",
+    "What makes you think I help you ?"
+   ]
+  },
+  {
+   "q": "how long should I boil an egg?",
+   "r": [
+    "You say how long should you boil an egg ?",
+    "Do you say how long should you boil an egg for some special reason ?",
+    "Do you say how long should you boil an egg for some special reason ?",
+    "That's quite interesting."
+   ]
+  },
+  {
+   "q": "what is 12 times 12?",
+   "r": [
+    "Why do you ask ?",
+    "Have you asked such questions before ?",
+    "What do you think ?",
+    "What is it you really want to know ?"
+   ]
+  },
+  {
+   "q": "what is the capital of France?",
+   "r": [
+    "Does that question interest you ?",
+    "What is it you really want to know ?",
+    "What comes to mind when you ask that ?",
+    "What do you think ?"
+   ]
+  },
+  {
+   "q": "are you a computer?",
+   "r": [
+    "Do computers worry you ?",
+    "Do computers worry you ?",
+    "Why do you mention computers ?",
+    "What do you think machines have to do with your problem ?"
+   ]
+  },
+  {
+   "q": "what's my name?",
+   "r": [
+    "I've told you before, I don't care about names -- please continue.",
+    "I've told you before, I don't care about names -- please continue.",
+    "I am not interested in names.",
+    "I've told you before, I don't care about names -- please continue."
+   ]
+  },
+  {
+   "q": "I think you don't understand me",
+   "r": [
+    "You like to think I don't understand you -- don't you ?",
+    "You like to think I don't understand you -- don't you ?",
+    "You like to think I don't understand you -- don't you ?",
+    "Suppose I did don't understand you -- what would that mean ?"
+   ]
+  },
+  {
+   "q": "sorry",
+   "r": [
+    "Please don't apologise.",
+    "Apologies are not necessary.",
+    "Apologies are not necessary.",
+    "I've told you that apologies are not required."
+   ]
+  }
+ ]
+}
